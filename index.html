@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Серёга — Тренажёр по математике</title>
+    <meta name="theme-color" content="#111318">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Серёга">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111318'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%232563EB' stroke-width='3'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23F4F2ED'%3E%CE%A3%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23111318'/%3E%3Ctext x='90' y='122' text-anchor='middle' font-family='Georgia,serif' font-size='108' font-weight='bold' fill='%23F4F2ED'%3E%CE%A3%3C/text%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -649,6 +655,10 @@
                     <button id="spotlight-learned-btn" class="px-4 py-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-bold text-[var(--ink-main)] hover:border-emerald-400/60 transition-colors inline-flex items-center gap-2">
                         <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
                         <span id="spotlight-learned-btn-text">Отметить как выученную</span>
+                    </button>
+                    <button id="spotlight-fav-btn" class="px-4 py-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-bold text-[var(--ink-main)] hover:border-amber-400/60 transition-colors inline-flex items-center gap-1.5">
+                        <span id="spotlight-fav-star" class="text-sm leading-none">☆</span>
+                        <span id="spotlight-fav-text">В избранное</span>
                     </button>
                     <button id="spotlight-course-btn" class="px-4 py-2.5 rounded-full border border-amber-500/35 bg-amber-500/10 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition-colors inline-flex items-center gap-2">
                         <i data-lucide="book-open" class="w-4 h-4"></i>
@@ -2107,6 +2117,9 @@
             page: 'overview',
             cardsSection: 'algebra',
             cardsTopic: 'all',
+            onlyFavoriteCards: false,
+            favoriteCards: [],
+            examPerfectCount: 0,
             onlyUnlearnedCards: false,
             cardFaceMode: 'title-first', // 'title-first' | 'formula-first'
             tasksSection: 'algebra',
@@ -2490,6 +2503,135 @@
             });
         }
 
+        /* =========================================================
+           УРОВНИ, ДОСТИЖЕНИЯ, ИЗБРАННОЕ, МОБИЛЬНЫЙ ВВОД И ГРАФИК
+           ========================================================= */
+        function getLevelInfo(xp) {
+            const ranks = [
+                { level: 1, title: 'Стажёр', min: 0, next: 50 },
+                { level: 2, title: 'Практик', min: 50, next: 150 },
+                { level: 3, title: 'Знаток формул', min: 150, next: 300 },
+                { level: 4, title: 'Мастер ЦТ/ЕГЭ', min: 300, next: 500 },
+                { level: 5, title: 'Гроссмейстер Σ', min: 500, next: null }
+            ];
+            let cur = ranks[0];
+            for (const r of ranks) {
+                if (xp >= r.min) cur = r;
+            }
+            const pct = cur.next
+                ? Math.min(100, Math.round(((xp - cur.min) / (cur.next - cur.min)) * 100))
+                : 100;
+            return { ...cur, xp, pct };
+        }
+
+        function getAchievements() {
+            const totalActions = appState.solvedTasks.length + (appState.generatedSolved || 0) + appState.learnedCards.length;
+            const geoCards = TOPICS.filter(t => t.section === 'geometry').flatMap(t => t.cards.map(c => c.id));
+            const geoDone = geoCards.length > 0 && geoCards.every(id => appState.learnedCards.includes(id));
+
+            return [
+                { title: 'Первый шаг', desc: 'Решить задачу или выучить формулу', unlocked: totalActions >= 1 },
+                { title: 'План выполнен', desc: `Закрыть Цель дня (${DAILY_GOAL_TARGET} шагов)`, unlocked: (appState.todayActions || 0) >= DAILY_GOAL_TARGET },
+                { title: 'Стабильность', desc: 'Заниматься 3 дня подряд', unlocked: (appState.streak || 0) >= 3 },
+                { title: 'Молния', desc: 'Набрать 80+ очков в Спринте 60с', unlocked: (appState.sprintBestScore || 0) >= 80 },
+                { title: 'Без единой ошибки', desc: 'Пройти мини-экзамен на 100%', unlocked: (appState.examPerfectCount || 0) >= 1 },
+                { title: 'Повелитель чертежей', desc: 'Выучить все формулы геометрии', unlocked: geoDone }
+            ];
+        }
+
+        function toggleFavoriteCard(cardId) {
+            if (!Array.isArray(appState.favoriteCards)) appState.favoriteCards = [];
+            if (appState.favoriteCards.includes(cardId)) {
+                appState.favoriteCards = appState.favoriteCards.filter(id => id !== cardId);
+                showToast('Убрано из избранного');
+            } else {
+                appState.favoriteCards.push(cardId);
+                showToast('Добавлено в избранное ★');
+            }
+            saveState();
+            if (appState.page === 'cards') renderPage();
+        }
+
+        function toggleOnlyFavoriteCards() {
+            appState.onlyFavoriteCards = !appState.onlyFavoriteCards;
+            saveState();
+            renderPage();
+        }
+
+        function insertMathChar(inputId, ch) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const start = inp.selectionStart ?? inp.value.length;
+            const end = inp.selectionEnd ?? inp.value.length;
+            inp.value = inp.value.slice(0, start) + ch + inp.value.slice(end);
+            inp.focus();
+            const nextPos = start + ch.length;
+            if (inp.setSelectionRange) inp.setSelectionRange(nextPos, nextPos);
+        }
+
+        function clearMathInput(inputId) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            inp.value = '';
+            inp.focus();
+        }
+
+        function buildMobileQuickKeysHTML(inputId) {
+            return `
+                <div class="flex md:hidden items-center gap-1.5 mt-2">
+                    <button type="button" onclick="insertMathChar('${inputId}', '-')" class="px-3 py-1.5 rounded-lg bg-[#161920] border border-[var(--border-hairline)] font-mono text-xs font-bold text-[var(--ink-main)]">−</button>
+                    <button type="button" onclick="insertMathChar('${inputId}', '/')" class="px-3 py-1.5 rounded-lg bg-[#161920] border border-[var(--border-hairline)] font-mono text-xs font-bold text-[var(--ink-main)]">/</button>
+                    <button type="button" onclick="insertMathChar('${inputId}', ',')" class="px-3 py-1.5 rounded-lg bg-[#161920] border border-[var(--border-hairline)] font-mono text-xs font-bold text-[var(--ink-main)]">,</button>
+                    <button type="button" onclick="clearMathInput('${inputId}')" class="px-2.5 py-1.5 rounded-lg bg-[#161920] border border-[var(--border-hairline)] text-[11px] text-[var(--ink-muted)]">Очистить</button>
+                </div>
+            `;
+        }
+
+        function copyExamSummary() {
+            if (!examSession || !examSession.finishedAt) return;
+            const total = examSession.ids.length;
+            const acc = Math.round((examSession.correctCount / total) * 100);
+            const elapsed = Math.max(1, Math.round((examSession.finishedAt - examSession.startedAt) / 1000));
+            const text = `Серёга · Мини-экзамен (${examSession.modeLabel}): ${examSession.correctCount} из ${total} (${acc}%) за ${formatDuration(elapsed)}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast('Результат скопирован!')).catch(() => prompt('Скопируйте результат:', text));
+            } else {
+                prompt('Скопируйте результат:', text);
+            }
+        }
+
+        function updateGraphShiftDemo() {
+            const sx = document.getElementById('shift-x-slider');
+            const sy = document.getElementById('shift-y-slider');
+            const pathEl = document.getElementById('shift-parabola-path');
+            const dotEl = document.getElementById('shift-vertex-dot');
+            const formulaEl = document.getElementById('shift-formula-label');
+            const xValEl = document.getElementById('shift-x-val');
+            const yValEl = document.getElementById('shift-y-val');
+            if (!sx || !sy || !pathEl || !dotEl || !formulaEl) return;
+
+            const a = Number(sx.value);
+            const b = Number(sy.value);
+            if (xValEl) xValEl.textContent = a > 0 ? `+${a} (→)` : (a < 0 ? `${a} (←)` : '0');
+            if (yValEl) yValEl.textContent = b > 0 ? `+${b} (↑)` : (b < 0 ? `${b} (↓)` : '0');
+
+            const cx = 130, cy = 110, sc = 18;
+            let d = '';
+            for (let x = -5.5; x <= 5.5; x += 0.2) {
+                const y = (x - a) * (x - a) + b;
+                const px = cx + x * sc;
+                const py = cy - y * sc;
+                if (py < -20 || py > 220) continue;
+                d += `${d ? 'L' : 'M'} ${px.toFixed(1)} ${py.toFixed(1)} `;
+            }
+            pathEl.setAttribute('d', d.trim());
+            dotEl.setAttribute('cx', (cx + a * sc).toFixed(1));
+            dotEl.setAttribute('cy', (cy - b * sc).toFixed(1));
+
+            const inner = a === 0 ? 'x' : (a > 0 ? `(x - ${a})` : `(x + ${Math.abs(a)})`);
+            const outer = b === 0 ? '' : (b > 0 ? ` + ${b}` : ` - ${Math.abs(b)}`);
+            formulaEl.innerHTML = `y = ${inner}<sup>2</sup>${outer} · вершина (${a}; ${b})`;
+        }
         function buildOverviewHTML() {
             const totalCards = getTotalCardsCount();
             const totalTasks = getTotalTasksCount();
@@ -2619,8 +2761,7 @@
                                 <span class="font-editorial text-4xl font-semibold text-[var(--ink-main)]">${xp}</span>
                                 <span class="text-xs font-bold text-[var(--ink-muted)]">XP</span>
                             </div>
-                            <div class="text-xs text-[var(--ink-muted)] mt-1.5">+10 за задачу, +5 за формулу</div>
-                        </div>
+<div class="text-xs text-[var(--ink-muted)] mt-1.5">${(() => { const lv = getLevelInfo(xp); return `Ур. ${lv.level} · ${lv.title}`; })()}</div>                        </div>
                         <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center font-editorial text-lg font-semibold text-[var(--ink-muted)]">
                             Σ
                         </div>
@@ -2912,234 +3053,7 @@
             `;
         }
 
-        function getVisibleCardsForCurrentFilter() {
-            const sec = appState.cardsSection;
-            const sectionTopics = TOPICS.filter(t => t.section === sec);
-            if (appState.cardsTopic !== 'all' && !sectionTopics.some(t => t.id === appState.cardsTopic)) {
-                appState.cardsTopic = 'all';
-            }
-            const visibleTopics = appState.cardsTopic === 'all'
-                ? sectionTopics
-                : sectionTopics.filter(t => t.id === appState.cardsTopic);
-
-            const cardsList = [];
-            visibleTopics.forEach(topic => {
-                topic.cards.forEach(card => {
-                    if (appState.onlyUnlearnedCards && appState.learnedCards.includes(card.id)) return;
-                    cardsList.push({ card, topic });
-                });
-            });
-            return { sectionTopics, cardsList };
-        }
-
-        function buildCardsPageHTML() {
-            const sec = appState.cardsSection;
-            const isAlgebra = sec === 'algebra';
-            const { sectionTopics, cardsList } = getVisibleCardsForCurrentFilter();
-
-            const totalAllCards = getTotalCardsCount();
-            const learnedAllCount = appState.learnedCards.length;
-            const learnedInSec = sectionTopics.reduce((sum, t) => sum + t.cards.filter(c => appState.learnedCards.includes(c.id)).length, 0);
-            const totalInSec = sectionTopics.reduce((sum, t) => sum + t.cards.length, 0);
-            const remainingInSec = Math.max(0, totalInSec - learnedInSec);
-            const secPct = totalInSec ? Math.round((learnedInSec / totalInSec) * 100) : 0;
-            const formulaFirst = appState.cardFaceMode === 'formula-first';
-
-            if (sprintSession) {
-                return `
-                    <div class="space-y-6">
-                        ${buildSprintHTML()}
-                    </div>
-                `;
-            }
-
-            const filterChipsHTML = `
-                <button onclick="setCardsTopic('all')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${appState.cardsTopic === 'all' ? 'bg-white text-[#181A1F]' : 'bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
-                    Все темы
-                </button>
-                ${sectionTopics.map(t => {
-                    const active = appState.cardsTopic === t.id;
-                    const shortLabel = t.title.split(':')[0].split('(')[0].trim();
-                    return `
-                        <button onclick="setCardsTopic('${t.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${active ? 'bg-white text-[#181A1F]' : 'bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
-                            ${shortLabel} <span class="opacity-60 ml-0.5">${t.cards.length}</span>
-                        </button>
-                    `;
-                }).join('')}
-            `;
-
-            const gridCardsHTML = cardsList.length
-                ? cardsList.map(({ card, topic }, index) => {
-                    const isFlipped = appState.flipped.includes(card.id);
-                    const isLearned = appState.learnedCards.includes(card.id);
-                    const dotColor = isAlgebra ? 'bg-[#2563EB]' : 'bg-[#F97316]';
-                    const cardBorder = isLearned ? 'border-emerald-500/60' : 'border-[#2A2F3B]';
-                    const colStagger = (index % 3) * 35;
-                    const hasGeometryDiagram = !isAlgebra && card.diagramSvg;
-
-                    const frontBody = formulaFirst
-                        ? `<div class="card-formula-box my-auto py-1 text-center text-xs sm:text-sm overflow-x-auto text-white">${card.formula}</div>`
-                        : `<div class="my-auto py-1">
-                                <h3 class="font-editorial text-[24px] sm:text-[26px] leading-[1.06] font-semibold text-[var(--ink-main)]">${card.title}</h3>
-                                <p class="text-[11.5px] text-[var(--ink-muted)] mt-1.5">${card.sub}</p>
-                                ${hasGeometryDiagram ? `<div class="geo-card-svg-preview mt-2.5">${card.diagramSvg}</div>` : ''}
-                           </div>`;
-
-                    const backBody = formulaFirst
-                        ? `<div class="my-auto py-1.5 text-center">
-                                <h3 class="font-editorial text-2xl font-semibold text-white">${card.title}</h3>
-                                <p class="text-xs text-white/65 mt-1">${card.sub}</p>
-                           </div>`
-                        : `<div class="card-formula-box my-auto py-1.5 text-center text-sm overflow-x-auto text-white">${card.formula}</div>`;
-
-                    return `
-                        <div id="flip-wrap-${card.id}" class="scroll-reveal flip-perspective ${hasGeometryDiagram && !formulaFirst ? 'h-72' : 'h-64'} flip-card ${isFlipped ? 'is-flipped' : ''}" style="--reveal-delay: ${colStagger}ms">
-                            <div class="flip-inner">
-                                <div onclick="triggerCardDoubleFlipAndOpen('${card.id}', '${topic.id}')" class="flip-face cursor-pointer bg-gradient-to-br from-[#1E232E] via-[#1C2029] to-[#241E1A] border ${cardBorder} p-4 sm:p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:border-blue-400/50">
-                                    <div class="flex items-center justify-between gap-2">
-                                        ${isLearned
-                                            ? `<span class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ВЫУЧЕНО</span>`
-                                            : `<span class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)]"><span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>${isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ'}</span>`
-                                        }
-                                        <span class="text-[10px] font-semibold text-blue-400/90 inline-flex items-center gap-1">
-                                            <i data-lucide="maximize-2" class="w-3 h-3"></i> Открыть
-                                        </span>
-                                    </div>
-
-                                    ${frontBody}
-
-                                    <div class="text-[11px] text-[var(--ink-muted)]/85 flex items-center justify-between pt-2 border-t border-[var(--border-hairline)]/70">
-                                        <span>${hasGeometryDiagram && !formulaFirst ? 'Чертёж и разбор букв' : 'Клик — крупный разбор'}</span>
-                                        <button type="button" onclick="event.stopPropagation(); flipCard('${card.id}')" title="Быстрый переворот" class="p-1 rounded-md hover:bg-white/10 text-[var(--ink-muted)] hover:text-white transition-colors">
-                                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="flip-face flip-back bg-[#10131A] text-white border border-white/10 p-5 flex flex-col justify-between shadow-lg">
-                                    <div onclick="flipCard('${card.id}')" class="cursor-pointer flex items-center justify-between text-[11px] text-white/60 pb-2 border-b border-white/10">
-                                        <span class="truncate font-medium text-amber-300">${topic.title}</span>
-                                        <span class="shrink-0 inline-flex items-center gap-1 hover:text-white">
-                                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Скрыть
-                                        </span>
-                                    </div>
-
-                                    ${backBody}
-
-                                    <div class="pt-2.5 border-t border-white/10 flex items-center gap-2">
-                                        <button onclick="event.stopPropagation(); triggerCardDoubleFlipAndOpen('${card.id}', '${topic.id}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#181A1F] text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5">
-                                            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
-                                            <span>Развернуть</span>
-                                        </button>
-                                        <button onclick="event.stopPropagation(); markCardLearned('${card.id}')" class="py-2 px-3 rounded-xl ${isLearned ? 'bg-emerald-600 text-white' : 'bg-white/10 hover:bg-white/20 text-white'} text-xs font-bold transition-colors">
-                                            ${isLearned ? '✓' : 'Помню'}
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('')
-                : `<div class="scroll-reveal col-span-full py-10 text-center text-sm text-[var(--ink-muted)]">Все карточки в этом фильтре уже выучены.</div>`;
-
-            return `
-                <div class="space-y-6">
-                    <div class="scroll-reveal flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                        <div>
-                            <div class="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)] mb-1.5">
-                                <span class="w-4 h-[1px] bg-[var(--ink-muted)]/60"></span>
-                                <span>ПОВТОРЕНИЕ · ${learnedAllCount} ИЗ ${totalAllCards}</span>
-                            </div>
-                            <h1 class="font-editorial text-5xl sm:text-6xl font-medium text-[var(--ink-main)] leading-none">
-                                Карточки формул
-                            </h1>
-                            <p class="text-sm text-[var(--ink-muted)] mt-3 max-w-2xl leading-relaxed">
-                                Нажмите на карточку, чтобы открыть крупный разбор с примером, или используйте иконку поворота для быстрой проверки памяти.
-                            </p>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="startSprint()" class="px-4 py-2 rounded-full text-xs font-bold bg-amber-400 text-[#181A1F] hover:bg-amber-300 transition-colors inline-flex items-center gap-1.5">
-                                <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-                                <span>Спринт 60с</span>
-                            </button>
-                            <button onclick="toggleCardFaceMode()" class="px-3.5 py-2 rounded-full text-xs font-semibold border bg-[var(--bg-card)] border-[var(--border-hairline)] text-[var(--ink-main)] hover:border-blue-400 transition-all">
-                                ${formulaFirst ? 'Режим: Формула → Название' : 'Режим: Название → Формула'}
-                            </button>
-                            <button onclick="toggleOnlyUnlearned()" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-all ${appState.onlyUnlearnedCards ? 'bg-white text-[#181A1F] border-transparent' : 'bg-[var(--bg-card)] border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
-                                Только невыученные
-                            </button>
-                            <button onclick="resetFlippedCards()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)] transition-all">
-                                Скрыть все
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="scroll-reveal inline-flex p-1 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)]">
-                        <button onclick="setCardsSection('algebra')" class="px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition-all ${isAlgebra ? 'bg-[#252A36] text-[var(--ink-main)] font-bold' : 'text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#2563EB]"></span>
-                            <span>Алгебра</span>
-                        </button>
-                        <button onclick="setCardsSection('geometry')" class="px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition-all ${!isAlgebra ? 'bg-[#252A36] text-[var(--ink-main)] font-bold' : 'text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#F97316]"></span>
-                            <span>Геометрия</span>
-                        </button>
-                    </div>
-
-                    <div class="scroll-reveal flex flex-wrap items-center gap-2">
-                        ${filterChipsHTML}
-                    </div>
-
-                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                        <div class="xl:col-span-9 editorial-card rounded-3xl p-5 sm:p-6">
-                            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                                <div class="text-[10.5px] font-bold tracking-[0.13em] uppercase text-[var(--ink-muted)]">
-                                    КАРТОЧКИ · ${isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ'}
-                                </div>
-                                <div class="flex items-center gap-3">
-                                    <span class="text-xs text-[var(--ink-muted)]">выучено ${learnedInSec} из ${totalInSec}</span>
-                                    <div class="w-24 h-1.5 rounded-full bg-white/10 overflow-hidden">
-                                        <div class="h-full bg-white rounded-full transition-all duration-500" style="width: ${secPct}%"></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                ${gridCardsHTML}
-                            </div>
-                        </div>
-
-                        <div class="xl:col-span-3 space-y-4">
-                            <div class="scroll-reveal editorial-card rounded-2xl grid grid-cols-2 divide-x divide-[var(--border-hairline)] overflow-hidden">
-                                <div class="p-4">
-                                    <div class="font-editorial text-3xl font-semibold text-[var(--ink-main)]">${learnedInSec}</div>
-                                    <div class="text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)] mt-1">ВЫУЧЕНО</div>
-                                </div>
-                                <div class="p-4">
-                                    <div class="font-editorial text-3xl font-semibold text-[var(--ink-main)]">${remainingInSec}</div>
-                                    <div class="text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)] mt-1">ОСТАЛОСЬ</div>
-                                </div>
-                            </div>
-
-                            <div class="scroll-reveal editorial-card rounded-2xl p-5 space-y-3.5" style="--reveal-delay: 50ms">
-                                <div class="text-[10.5px] font-bold tracking-[0.13em] uppercase text-[var(--ink-muted)]">
-                                    ПОРЯДОК РАБОТЫ
-                                </div>
-                                <div class="text-xs text-[var(--ink-muted)] leading-relaxed">
-                                    1. Попробуйте вспомнить формулу или название до переворота.
-                                </div>
-                                <div class="text-xs text-[var(--ink-muted)] leading-relaxed pt-2.5 border-t border-[var(--border-hairline)]">
-                                    2. Откройте карточку для полного разбора и примера (стрелки <span class="font-mono">← / →</span> листают дальше).
-                                </div>
-                                <div class="text-xs text-[var(--ink-muted)] leading-relaxed pt-2.5 border-t border-[var(--border-hairline)]">
-                                    3. Закрепите скорость в режиме «Спринт 60с» (рекорд: <strong class="text-white">${appState.sprintBestScore || 0}</strong>).
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
+        
 
         function setCardsSection(sec) {
             appState.cardsSection = sec;
@@ -3280,6 +3194,9 @@
                             <button onclick="startMiniExam('${examSession.mode}')" class="px-5 py-2.5 rounded-full bg-white text-[#181A1F] text-xs font-bold hover:opacity-90 transition-opacity">
                                 Ещё вариант
                             </button>
+                            <button onclick="copyExamSummary()" class="px-5 py-2.5 rounded-full border border-blue-400/50 text-blue-300 text-xs font-bold hover:bg-blue-500/10 transition-colors">
+                                Скопировать итог
+                            </button>
                             ${appState.failedTasks.length ? `
                                 <button onclick="openFailedTasksView()" class="px-5 py-2.5 rounded-full border border-rose-400/50 text-rose-300 text-xs font-bold hover:bg-rose-500/10 transition-colors">
                                     Над ошибками (${appState.failedTasks.length})
@@ -3307,11 +3224,12 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                     `).join('')}
                 </div>`
                 : `<div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 max-w-md">
-                    <input id="exam-ans-${task.id}" type="text" onkeydown="if(event.key==='Enter') submitExamInput('${task.id}')" placeholder="${task.placeholder || 'Ответ...'}" class="font-mono flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[#161920] text-sm text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
+                    <input id="exam-ans-${task.id}" type="text" inputmode="decimal" onkeydown="if(event.key==='Enter') submitExamInput('${task.id}')" placeholder="${task.placeholder || 'Ответ...'}" class="font-mono flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[#161920] text-sm text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
                     <button onclick="submitExamInput('${task.id}')" class="px-5 py-2.5 rounded-xl bg-white text-[#181A1F] text-xs font-bold hover:opacity-90 transition-opacity">
                         Ответить
                     </button>
-                </div>`;
+                </div>
+                ${buildMobileQuickKeysHTML(`exam-ans-${task.id}`)}`;
 
             return `
                 <div class="space-y-4">
@@ -3391,8 +3309,12 @@ const topic = TOPICS.find(t => t.id === task.topicId);
             if (examSession.index + 1 < examSession.ids.length) {
                 examSession.index += 1;
                 renderPage();
-            } else {
+           } else {
                 examSession.finishedAt = Date.now();
+                if (examSession.correctCount === examSession.ids.length) {
+                    appState.examPerfectCount = (appState.examPerfectCount || 0) + 1;
+                    saveState();
+                }
                 renderPage();
             }
         }
@@ -3492,11 +3414,12 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                                 `).join('')}
                             </div>`
                             : `<div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 max-w-md">
-                                <input id="task-ans-${task.id}" type="text" onkeydown="if(event.key==='Enter') checkTaskInput('${task.id}')" placeholder="${task.placeholder || 'Ответ...'}" class="font-mono flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[#161920] text-sm text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
+                                <input id="task-ans-${task.id}" type="text" inputmode="decimal" onkeydown="if(event.key==='Enter') checkTaskInput('${task.id}')" placeholder="${task.placeholder || 'Ответ...'}" class="font-mono flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[#161920] text-sm text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
                                 <button onclick="checkTaskInput('${task.id}')" class="px-5 py-2.5 rounded-xl bg-white text-[#181A1F] text-xs font-bold hover:opacity-90 transition-opacity">
                                     Проверить
                                 </button>
-                            </div>`;
+                            </div>
+                            ${buildMobileQuickKeysHTML(`task-ans-${task.id}`)}`;
 
                         return `
                             <div id="task-card-${task.id}" class="scroll-reveal editorial-card ${statusAccent} rounded-2xl p-5 sm:p-6" style="--reveal-delay: 0ms">
@@ -3584,7 +3507,14 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                             ` : ''}
                         </div>
 
-                        <div class="scroll-reveal flex flex-wrap items-center gap-2">
+                        <div class="md:hidden">
+                            <select onchange="handleMobileTasksFilter(this.value)" class="w-full px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-semibold text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
+                                <option value="all" ${!appState.onlyFailedTasks && appState.tasksTopic === 'all' ? 'selected' : ''}>Все темы (${TASKS.filter(t => t.section === sec).length})</option>
+                                ${appState.failedTasks.length ? `<option value="__failed__" ${appState.onlyFailedTasks ? 'selected' : ''}>Над ошибками (${appState.failedTasks.length})</option>` : ''}
+                                ${sectionTopics.map(t => `<option value="${t.id}" ${!appState.onlyFailedTasks && appState.tasksTopic === t.id ? 'selected' : ''}>${t.order}. ${t.title} (${TASKS.filter(tk => tk.topicId === t.id).length})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="hidden md:flex flex-wrap items-center gap-2">
                             ${chipsHTML}
                         </div>
                     ` : ''}
@@ -3643,6 +3573,16 @@ const topic = TOPICS.find(t => t.id === task.topicId);
             renderPage();
         }
 
+        function handleMobileTasksFilter(val) {
+            if (val === '__failed__') {
+                examSession = null;
+                appState.onlyFailedTasks = true;
+                saveState();
+                renderPage();
+            } else {
+                setTasksTopic(val);
+            }
+        }
         function setTasksTopic(topicId) {
             examSession = null;
             appState.onlyFailedTasks = false;
@@ -3925,6 +3865,35 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                         </div>
                     </div>
 
+${(() => {
+                        const lv = getLevelInfo(xp);
+                        const achievements = getAchievements();
+                        return `
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                                <div class="lg:col-span-4 editorial-card rounded-2xl p-5 flex flex-col justify-between space-y-3">
+                                    <div>
+                                        <div class="text-[10.5px] font-bold tracking-[0.12em] uppercase text-blue-400">ЗВАНИЕ</div>
+                                        <div class="font-editorial text-3xl font-semibold text-[var(--ink-main)] mt-1">Уровень ${lv.level} · ${lv.title}</div>
+                                        <div class="text-xs text-[var(--ink-muted)] mt-1">${lv.next ? `До следующего уровня: ${lv.next - xp} XP` : 'Максимальный уровень достигнут!'}</div>
+                                    </div>
+                                    <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-[#2563EB] to-[#34D399] rounded-full transition-all duration-500" style="width: ${lv.pct}%"></div>
+                                    </div>
+                                </div>
+                                <div class="lg:col-span-8 editorial-card rounded-2xl p-5">
+                                    <div class="text-[10.5px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)] mb-3">ДОСТИЖЕНИЯ (${achievements.filter(a => a.unlocked).length} ИЗ ${achievements.length})</div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                                        ${achievements.map(a => `
+                                            <div class="p-3 rounded-xl border ${a.unlocked ? 'border-emerald-500/45 bg-emerald-950/20' : 'border-[var(--border-hairline)] bg-[#161920] opacity-60'}">
+                                                <div class="text-xs font-bold ${a.unlocked ? 'text-emerald-300' : 'text-[var(--ink-muted)]'}">${a.unlocked ? '🏆 ' : '🔒 '}${a.title}</div>
+                                                <div class="text-[11px] text-[var(--ink-muted)] mt-0.5">${a.desc}</div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    })()}
                     <div class="space-y-5">
                         ${renderSectionBlock('algebra', 'АЛГЕБРА', 'bg-blue-500/15', 'text-blue-400')}
                         ${renderSectionBlock('geometry', 'ГЕОМЕТРИЯ', 'bg-orange-500/15', 'text-[#EA580C]')}
@@ -3935,6 +3904,8 @@ const topic = TOPICS.find(t => t.id === task.topicId);
 
         function exportProgressJSON() {
             const payload = JSON.stringify({
+                favoriteCards: appState.favoriteCards,
+                examPerfectCount: appState.examPerfectCount,
                 learnedCards: appState.learnedCards,
                 solvedTasks: appState.solvedTasks,
                 failedTasks: appState.failedTasks,
@@ -3977,6 +3948,8 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                 if (Array.isArray(parsed.learnedCards)) appState.learnedCards = parsed.learnedCards;
                 if (Array.isArray(parsed.solvedTasks)) appState.solvedTasks = parsed.solvedTasks;
                 if (Array.isArray(parsed.failedTasks)) appState.failedTasks = parsed.failedTasks;
+                if (Array.isArray(parsed.favoriteCards)) appState.favoriteCards = parsed.favoriteCards;
+                if (typeof parsed.examPerfectCount === 'number') appState.examPerfectCount = parsed.examPerfectCount;
                 if (typeof parsed.generatedSolved === 'number') appState.generatedSolved = parsed.generatedSolved;
                 if (typeof parsed.sprintBestScore === 'number') appState.sprintBestScore = parsed.sprintBestScore;
                 if (typeof parsed.streak === 'number' && parsed.streak >= 0) appState.streak = parsed.streak;
@@ -3994,6 +3967,8 @@ const topic = TOPICS.find(t => t.id === task.topicId);
             appState.solvedTasks = [];
             appState.failedTasks = [];
             appState.flipped = [];
+            appState.favoriteCards = [];
+            appState.examPerfectCount = 0;
             appState.generatedSolved = 0;
             appState.sprintBestScore = 0;
             appState.todayActions = 0;
@@ -4038,6 +4013,36 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                 </div>
             ` : '';
 
+            const graphShiftInteractiveHTML = topic.id === 'alg-functions' ? `
+                <div class="p-5 rounded-2xl bg-[#161920] border border-blue-500/35 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-blue-300">ЖИВОЙ ГРАФИК СДВИГОВ ПАРАБОЛЫ</span>
+                        <span id="shift-formula-label" class="font-mono text-xs font-bold text-amber-300">y = x<sup>2</sup> · вершина (0; 0)</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                        <div class="md:col-span-6 bg-[#111318] border border-[var(--border-hairline)] rounded-xl p-2">
+                            <svg viewBox="0 0 260 200" class="w-full h-44">
+                                <line x1="10" y1="110" x2="250" y2="110" stroke="#4B5563" stroke-width="1.2"/>
+                                <line x1="130" y1="10" x2="130" y2="190" stroke="#4B5563" stroke-width="1.2"/>
+                                <path d="M 40 -268 Q 130 488 220 -268" fill="none" stroke="#6B7280" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.45"/>
+                                <path id="shift-parabola-path" d="" fill="none" stroke="#3B82F6" stroke-width="2.5"/>
+                                <circle id="shift-vertex-dot" cx="130" cy="110" r="4" fill="#F97316"/>
+                            </svg>
+                        </div>
+                        <div class="md:col-span-6 space-y-3 text-xs">
+                            <div>
+                                <div class="flex justify-between mb-1"><span>Сдвиг по X (a):</span><strong id="shift-x-val" class="font-mono text-blue-300">0</strong></div>
+                                <input id="shift-x-slider" type="range" min="-4" max="4" step="1" value="0" oninput="updateGraphShiftDemo()" class="w-full accent-blue-500">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1"><span>Сдвиг по Y (b):</span><strong id="shift-y-val" class="font-mono text-orange-300">0</strong></div>
+                                <input id="shift-y-slider" type="range" min="-3" max="3" step="1" value="0" oninput="updateGraphShiftDemo()" class="w-full accent-orange-500">
+                            </div>
+                            <p class="text-[11px] text-[var(--ink-muted)] leading-relaxed">Двигайте ползунки: <span class="text-white">(x - a)</span> сдвигает параболу вправо при положительном a, а <span class="text-white">+ b</span> — вверх.</p>
+                        </div>
+                    </div>
+                </div>
+            ` : '';
             const modalBody = document.getElementById('modal-body');
             modalBody.innerHTML = `
                 <div class="space-y-2.5">
@@ -4056,6 +4061,7 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                 </div>
 
                 ${reductionInteractiveHTML}
+                ${graphShiftInteractiveHTML}
 
                 <div class="p-5 rounded-2xl bg-[#161920] border border-[var(--border-hairline)]">
                     <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--ink-main)] mb-2.5">
@@ -4083,6 +4089,7 @@ const topic = TOPICS.find(t => t.id === task.topicId);
             document.getElementById('course-modal').classList.remove('hidden');
             renderMathIn(modalBody);
             safeCreateIcons(modalBody);
+            if (topic.id === 'alg-functions') updateGraphShiftDemo();
         }
 
         function selectReductionDrill(idx) {
@@ -4258,6 +4265,19 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                 openCardSpotlight(card.id, topic.id);
                 if (appState.page === 'cards') renderPage();
             };
+            const isFavCard = (appState.favoriteCards || []).includes(card.id);
+            const favStarEl = document.getElementById('spotlight-fav-star');
+            const favTextEl = document.getElementById('spotlight-fav-text');
+            const favBtnEl = document.getElementById('spotlight-fav-btn');
+            if (favStarEl && favTextEl && favBtnEl) {
+                favStarEl.textContent = isFavCard ? '★' : '☆';
+                favStarEl.className = isFavCard ? 'text-sm leading-none text-amber-400' : 'text-sm leading-none text-[var(--ink-muted)]';
+                favTextEl.textContent = isFavCard ? 'В избранном' : 'В избранное';
+                favBtnEl.onclick = () => {
+                    toggleFavoriteCard(card.id);
+                    openCardSpotlight(card.id, topic.id);
+                };
+            }
 
             document.getElementById('spotlight-course-btn').onclick = () => {
                 closeCardSpotlight();

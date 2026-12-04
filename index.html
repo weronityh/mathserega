@@ -3052,7 +3052,216 @@
                 </div>
             `;
         }
+function getVisibleCardsForCurrentFilter() {
+            const sec = appState.cardsSection;
+            const sectionTopics = TOPICS.filter(t => t.section === sec);
+            if (appState.cardsTopic !== 'all' && !sectionTopics.some(t => t.id === appState.cardsTopic)) {
+                appState.cardsTopic = 'all';
+            }
+            const visibleTopics = appState.cardsTopic === 'all'
+                ? sectionTopics
+                : sectionTopics.filter(t => t.id === appState.cardsTopic);
 
+            const cardsList = [];
+            visibleTopics.forEach(topic => {
+                topic.cards.forEach(card => {
+                    if (appState.onlyUnlearnedCards && appState.learnedCards.includes(card.id)) return;
+                    if (appState.onlyFavoriteCards && !(appState.favoriteCards || []).includes(card.id)) return;
+                    cardsList.push({ card, topic });
+                });
+            });
+            return { sectionTopics, cardsList };
+        }
+
+        function buildCardsPageHTML() {
+            const sec = appState.cardsSection;
+            const isAlgebra = sec === 'algebra';
+            const { sectionTopics, cardsList } = getVisibleCardsForCurrentFilter();
+
+            const totalAllCards = getTotalCardsCount();
+            const learnedAllCount = appState.learnedCards.length;
+            const learnedInSec = sectionTopics.reduce((sum, t) => sum + t.cards.filter(c => appState.learnedCards.includes(c.id)).length, 0);
+            const totalInSec = sectionTopics.reduce((sum, t) => sum + t.cards.length, 0);
+            const remainingInSec = Math.max(0, totalInSec - learnedInSec);
+            const secPct = totalInSec ? Math.round((learnedInSec / totalInSec) * 100) : 0;
+            const formulaFirst = appState.cardFaceMode === 'formula-first';
+
+            if (sprintSession) {
+                return `<div class="space-y-6">${buildSprintHTML()}</div>`;
+            }
+
+            const filterChipsHTML = `
+                <button onclick="setCardsTopic('all')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${appState.cardsTopic === 'all' ? 'bg-white text-[#181A1F]' : 'bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
+                    Все темы
+                </button>
+                ${sectionTopics.map(t => {
+                    const active = appState.cardsTopic === t.id;
+                    const shortLabel = t.title.split(':')[0].split('(')[0].trim();
+                    return `
+                        <button onclick="setCardsTopic('${t.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${active ? 'bg-white text-[#181A1F]' : 'bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
+                            ${shortLabel} <span class="opacity-60 ml-0.5">${t.cards.length}</span>
+                        </button>
+                    `;
+                }).join('')}
+            `;
+
+            const mobileSelectHTML = `
+                <select onchange="setCardsTopic(this.value)" class="w-full px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-semibold text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
+                    <option value="all" ${appState.cardsTopic === 'all' ? 'selected' : ''}>Все темы раздела (${totalInSec} карт.)</option>
+                    ${sectionTopics.map(t => `
+                        <option value="${t.id}" ${appState.cardsTopic === t.id ? 'selected' : ''}>${t.order}. ${t.title} (${t.cards.length})</option>
+                    `).join('')}
+                </select>
+            `;
+
+            const gridCardsHTML = cardsList.length
+                ? cardsList.map(({ card, topic }, index) => {
+                    const isFlipped = appState.flipped.includes(card.id);
+                    const isLearned = appState.learnedCards.includes(card.id);
+                    const isFav = (appState.favoriteCards || []).includes(card.id);
+                    const dotColor = isAlgebra ? 'bg-[#2563EB]' : 'bg-[#F97316]';
+                    const cardBorder = isLearned ? 'border-emerald-500/60' : 'border-[#2A2F3B]';
+                    const colStagger = (index % 3) * 35;
+                    const hasGeometryDiagram = !isAlgebra && card.diagramSvg;
+
+                    const frontBody = formulaFirst
+                        ? `<div class="card-formula-box my-auto py-1 text-center text-xs sm:text-sm overflow-x-auto text-white">${card.formula}</div>`
+                        : `<div class="my-auto py-1">
+                                <h3 class="font-editorial text-[24px] sm:text-[26px] leading-[1.06] font-semibold text-[var(--ink-main)]">${card.title}</h3>
+                                <p class="text-[11.5px] text-[var(--ink-muted)] mt-1.5">${card.sub}</p>
+                                ${hasGeometryDiagram ? `<div class="geo-card-svg-preview mt-2.5">${card.diagramSvg}</div>` : ''}
+                           </div>`;
+
+                    const backBody = formulaFirst
+                        ? `<div class="my-auto py-1.5 text-center">
+                                <h3 class="font-editorial text-2xl font-semibold text-white">${card.title}</h3>
+                                <p class="text-xs text-white/65 mt-1">${card.sub}</p>
+                           </div>`
+                        : `<div class="card-formula-box my-auto py-1.5 text-center text-sm overflow-x-auto text-white">${card.formula}</div>`;
+
+                    return `
+                        <div id="flip-wrap-${card.id}" class="scroll-reveal flip-perspective ${hasGeometryDiagram && !formulaFirst ? 'h-72' : 'h-64'} flip-card ${isFlipped ? 'is-flipped' : ''}" style="--reveal-delay: ${colStagger}ms">
+                            <div class="flip-inner">
+                                <div onclick="triggerCardDoubleFlipAndOpen('${card.id}', '${topic.id}')" class="flip-face cursor-pointer bg-gradient-to-br from-[#1E232E] via-[#1C2029] to-[#241E1A] border ${cardBorder} p-4 sm:p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:border-blue-400/50">
+                                    <div class="flex items-center justify-between gap-2">
+                                        ${isLearned
+                                            ? `<span class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ВЫУЧЕНО</span>`
+                                            : `<span class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)]"><span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>${isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ'}</span>`
+                                        }
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" onclick="event.stopPropagation(); toggleFavoriteCard('${card.id}')" title="Избранное" class="text-sm leading-none px-1 ${isFav ? 'text-amber-400' : 'text-[var(--ink-muted)]/60 hover:text-amber-300'}">${isFav ? '★' : '☆'}</button>
+                                            <span class="text-[10px] font-semibold text-blue-400/90 inline-flex items-center gap-1">Открыть</span>
+                                        </div>
+                                    </div>
+
+                                    ${frontBody}
+
+                                    <div class="text-[11px] text-[var(--ink-muted)]/85 flex items-center justify-between pt-2 border-t border-[var(--border-hairline)]/70">
+                                        <span>${hasGeometryDiagram && !formulaFirst ? 'Чертёж и разбор букв' : 'Клик — крупный разбор'}</span>
+                                        <button type="button" onclick="event.stopPropagation(); flipCard('${card.id}')" title="Быстрый переворот" class="p-1 rounded-md hover:bg-white/10 text-[var(--ink-muted)] hover:text-white transition-colors">
+                                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flip-face flip-back bg-[#10131A] text-white border border-white/10 p-5 flex flex-col justify-between shadow-lg">
+                                    <div onclick="flipCard('${card.id}')" class="cursor-pointer flex items-center justify-between text-[11px] text-white/60 pb-2 border-b border-white/10">
+                                        <span class="truncate font-medium text-amber-300">${topic.title}</span>
+                                        <span class="shrink-0 inline-flex items-center gap-1 hover:text-white">
+                                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Скрыть
+                                        </span>
+                                    </div>
+
+                                    ${backBody}
+
+                                    <div class="pt-2.5 border-t border-white/10 flex items-center gap-2">
+                                        <button onclick="event.stopPropagation(); triggerCardDoubleFlipAndOpen('${card.id}', '${topic.id}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#181A1F] text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5">
+                                            <span>Развернуть</span>
+                                        </button>
+                                        <button onclick="event.stopPropagation(); markCardLearned('${card.id}')" class="py-2 px-3 rounded-xl ${isLearned ? 'bg-emerald-600 text-white' : 'bg-white/10 hover:bg-white/20 text-white'} text-xs font-bold transition-colors">
+                                            ${isLearned ? '✓' : 'Помню'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : `<div class="scroll-reveal col-span-full py-10 text-center text-sm text-[var(--ink-muted)]">По этому фильтру карточек пока нет.</div>`;
+
+            return `
+                <div class="space-y-6">
+                    <div class="scroll-reveal flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)] mb-1.5">
+                                <span class="w-4 h-[1px] bg-[var(--ink-muted)]/60"></span>
+                                <span>ПОВТОРЕНИЕ · ${learnedAllCount} ИЗ ${totalAllCards}</span>
+                            </div>
+                            <h1 class="font-editorial text-5xl sm:text-6xl font-medium text-[var(--ink-main)] leading-none">Карточки формул</h1>
+                            <p class="text-sm text-[var(--ink-muted)] mt-3 max-w-2xl leading-relaxed">
+                                Нажмите на карточку для крупного разбора с примером, добавляйте сложные формулы в избранное ★ или запустите спринт на время.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="startSprint()" class="px-4 py-2 rounded-full text-xs font-bold bg-amber-400 text-[#181A1F] hover:bg-amber-300 transition-colors inline-flex items-center gap-1.5">
+                                <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                                <span>Спринт 60с</span>
+                            </button>
+                            <button onclick="toggleOnlyFavoriteCards()" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-all ${appState.onlyFavoriteCards ? 'bg-amber-400/20 text-amber-300 border-amber-400/60' : 'bg-[var(--bg-card)] border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-amber-300'}">
+                                ★ Избранное (${(appState.favoriteCards || []).length})
+                            </button>
+                            <button onclick="toggleCardFaceMode()" class="px-3.5 py-2 rounded-full text-xs font-semibold border bg-[var(--bg-card)] border-[var(--border-hairline)] text-[var(--ink-main)] hover:border-blue-400 transition-all">
+                                ${formulaFirst ? 'Формула → Название' : 'Название → Формула'}
+                            </button>
+                            <button onclick="toggleOnlyUnlearned()" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-all ${appState.onlyUnlearnedCards ? 'bg-white text-[#181A1F] border-transparent' : 'bg-[var(--bg-card)] border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
+                                Невыученные
+                            </button>
+                            <button onclick="resetFlippedCards()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)] transition-all">
+                                Скрыть все
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="scroll-reveal inline-flex p-1 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)]">
+                        <button onclick="setCardsSection('algebra')" class="px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition-all ${isAlgebra ? 'bg-[#252A36] text-[var(--ink-main)] font-bold' : 'text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#2563EB]"></span><span>Алгебра</span>
+                        </button>
+                        <button onclick="setCardsSection('geometry')" class="px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition-all ${!isAlgebra ? 'bg-[#252A36] text-[var(--ink-main)] font-bold' : 'text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F97316]"></span><span>Геометрия</span>
+                        </button>
+                    </div>
+
+                    <div class="md:hidden">${mobileSelectHTML}</div>
+                    <div class="hidden md:flex flex-wrap items-center gap-2">${filterChipsHTML}</div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                        <div class="xl:col-span-9 editorial-card rounded-3xl p-5 sm:p-6">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                                <div class="text-[10.5px] font-bold tracking-[0.13em] uppercase text-[var(--ink-muted)]">КАРТОЧКИ · ${isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ'}</div>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs text-[var(--ink-muted)]">выучено ${learnedInSec} из ${totalInSec}</span>
+                                    <div class="w-24 h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-white rounded-full transition-all duration-500" style="width: ${secPct}%"></div></div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${gridCardsHTML}</div>
+                        </div>
+
+                        <div class="xl:col-span-3 space-y-4">
+                            <div class="scroll-reveal editorial-card rounded-2xl grid grid-cols-2 divide-x divide-[var(--border-hairline)] overflow-hidden">
+                                <div class="p-4"><div class="font-editorial text-3xl font-semibold text-[var(--ink-main)]">${learnedInSec}</div><div class="text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)] mt-1">ВЫУЧЕНО</div></div>
+                                <div class="p-4"><div class="font-editorial text-3xl font-semibold text-[var(--ink-main)]">${remainingInSec}</div><div class="text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)] mt-1">ОСТАЛОСЬ</div></div>
+                            </div>
+                            <div class="scroll-reveal editorial-card rounded-2xl p-5 space-y-3 text-xs text-[var(--ink-muted)]">
+                                <div class="text-[10.5px] font-bold tracking-[0.13em] uppercase">ПОДСКАЗКИ</div>
+                                <div>1. Листайте открытую карточку стрелками <span class="font-mono">← / →</span>.</div>
+                                <div class="pt-2 border-t border-[var(--border-hairline)]">2. Рекорд спринта: <strong class="text-white">${appState.sprintBestScore || 0}</strong> очков.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
         
 
         function setCardsSection(sec) {
@@ -4364,6 +4573,7 @@ ${(() => {
 
         window.addEventListener('DOMContentLoaded', () => {
             document.body.classList.toggle('page-overview', appState.page === 'overview');
+            safeCreateIcons();
             initPyramidScrollController();
             updateActiveNav();
             renderPage();

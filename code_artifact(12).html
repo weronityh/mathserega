@@ -1,0 +1,2815 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Серёга — Тренажёр по математике</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Instrument Serif, Cormorant Garamond, Plus Jakarta Sans, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX CSS & JS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', '"Instrument Serif"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        :root {
+            --bg-canvas: #111318;
+            --bg-sidebar: #161920;
+            --bg-card: #1C2029;
+            --ink-main: #F4F2ED;
+            --ink-muted: #9CA3AF;
+            --border-hairline: #2A2F3B;
+            --accent-blue: #2563EB;
+            --accent-coral: #F97316;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--ink-main);
+            overflow-x: hidden;
+        }
+
+        .font-editorial {
+            font-family: 'Cormorant Garamond', 'Instrument Serif', Georgia, serif;
+        }
+
+        .editorial-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.3s ease;
+        }
+
+        .editorial-card:hover {
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+        }
+
+        /* =========================================================
+           1. ДВУСТОРОННЯЯ СКРОЛЛ-АНИМАЦИЯ (REVEAL & EXIT)
+           ========================================================= */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(24px) scale(0.97);
+            transition:
+                opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.25s ease,
+                background-color 0.3s ease;
+            transition-delay: var(--reveal-delay, 0ms);
+            will-change: opacity, transform;
+        }
+
+        .scroll-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Аккуратный уход вверх или вниз при прокрутке за пределы viewport */
+        .scroll-reveal.exit-top {
+            opacity: 0;
+            transform: translateY(-20px) scale(0.97);
+            transition-delay: 0ms;
+        }
+
+        .scroll-reveal.exit-bottom {
+            opacity: 0;
+            transform: translateY(24px) scale(0.97);
+            transition-delay: 0ms;
+        }
+
+        /* Лёгкая внутренняя анимация текста внутри карточки при появлении */
+        .scroll-reveal .reveal-text {
+            opacity: 0;
+            transform: translateY(8px);
+            transition:
+                opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay, 0ms) + 70ms),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay, 0ms) + 70ms);
+        }
+
+        .scroll-reveal.is-visible .reveal-text {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .scroll-reveal.exit-top .reveal-text,
+        .scroll-reveal.exit-bottom .reveal-text {
+            opacity: 0;
+            transform: translateY(6px);
+            transition-delay: 0ms;
+        }
+
+        /* =========================================================
+           2. 3D-ПИРАМИДА СПРАВА (CSS 3D + ИНЕРЦИЯ СКРОЛЛА)
+           ========================================================= */
+        .pyramid-dock {
+            position: fixed;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 20;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0.92;
+        }
+
+        @media (max-width: 1023px) {
+            .pyramid-dock {
+                right: 6px;
+                top: auto;
+                bottom: 18px;
+                transform: scale(0.64);
+                transform-origin: bottom right;
+                opacity: 0.72;
+            }
+        }
+
+        .pyramid-stage {
+            width: 126px;
+            height: 136px;
+            perspective: 720px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .pyramid-halo {
+            position: absolute;
+            width: 96px;
+            height: 96px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, rgba(249, 115, 22, 0.14) 52%, transparent 74%);
+            filter: blur(8px);
+            transform: translateY(6px);
+        }
+
+        .pyramid-ring {
+            position: absolute;
+            width: 112px;
+            height: 112px;
+            border-radius: 9999px;
+            border: 1px dashed rgba(156, 163, 175, 0.2);
+            transform: rotateX(72deg) translateZ(-36px);
+        }
+
+        .pyramid-3d {
+            position: relative;
+            width: 84px;
+            height: 84px;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        /* Основание правильной четырёхугольной пирамиды (84x84) */
+        .pyramid-base {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 84px;
+            height: 84px;
+            transform: translateY(34px) rotateX(90deg);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.26), rgba(249, 115, 22, 0.24));
+            border: 1.5px solid rgba(96, 165, 250, 0.65);
+            box-shadow: inset 0 0 18px rgba(37, 99, 235, 0.25);
+        }
+
+        /* Боковые грани пирамиды: ширина основания 84, апофема L = 92 => угол наклона к вертикали = arcsin(42/92) ≈ 27.16deg */
+        .pyramid-face {
+            position: absolute;
+            left: 0;
+            bottom: 8px;
+            width: 84px;
+            height: 92px;
+            transform-origin: 50% 100%;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            backface-visibility: visible;
+        }
+
+        .pyramid-face-front {
+            transform: translateZ(42px) rotateX(27.16deg);
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.42) 0%, rgba(37, 99, 235, 0.14) 100%);
+        }
+
+        .pyramid-face-right {
+            transform: rotateY(90deg) translateZ(42px) rotateX(27.16deg);
+            background: linear-gradient(180deg, rgba(249, 115, 22, 0.42) 0%, rgba(234, 88, 12, 0.14) 100%);
+        }
+
+        .pyramid-face-back {
+            transform: rotateY(180deg) translateZ(42px) rotateX(27.16deg);
+            background: linear-gradient(180deg, rgba(96, 165, 250, 0.32) 0%, rgba(30, 41, 59, 0.25) 100%);
+        }
+
+        .pyramid-face-left {
+            transform: rotateY(-90deg) translateZ(42px) rotateX(27.16deg);
+            background: linear-gradient(180deg, rgba(251, 146, 60, 0.35) 0%, rgba(37, 99, 235, 0.16) 100%);
+        }
+
+        /* Светящиеся рёбра боковых граней через внутренний SVG */
+        .pyramid-face svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Светящаяся вершина пирамиды (высота h = sqrt(92^2 - 42^2) ≈ 81.85px от основания y=42 => y ≈ -39.85px) */
+        .pyramid-apex-dot {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 7px;
+            height: 7px;
+            margin-left: -3.5px;
+            margin-top: -3.5px;
+            border-radius: 9999px;
+            background: #F4F2ED;
+            box-shadow: 0 0 10px #60A5FA, 0 0 18px #F97316;
+            transform: translateY(-48px);
+        }
+
+        /* Floating Hero Cards Animation + Parallax offset */
+        @keyframes floatSlowA {
+            0%, 100% { transform: translate(var(--px, 0px), var(--py, 0px)) rotate(-2.5deg) translateY(0px); }
+            50% { transform: translate(var(--px, 0px), var(--py, 0px)) rotate(-1.5deg) translateY(-6px); }
+        }
+        @keyframes floatSlowB {
+            0%, 100% { transform: translate(var(--px, 0px), var(--py, 0px)) rotate(2.5deg) translateY(0px); }
+            50% { transform: translate(var(--px, 0px), var(--py, 0px)) rotate(3.5deg) translateY(-7px); }
+        }
+        @keyframes floatSlowC {
+            0%, 100% { transform: translate(var(--px, 0px), var(--py, 0px)) rotate(-1.5deg) translateY(0px); }
+            50% { transform: translate(var(--px, 0px), var(--py, 0px)) rotate(-0.5deg) translateY(-5px); }
+        }
+
+        .float-card-a { animation: floatSlowA 6.5s ease-in-out infinite; transition: transform 0.16s ease-out; }
+        .float-card-b { animation: floatSlowB 7.2s ease-in-out infinite 1.2s; transition: transform 0.16s ease-out; }
+        .float-card-c { animation: floatSlowC 6.8s ease-in-out infinite 2.1s; transition: transform 0.16s ease-out; }
+
+        @keyframes xpPulse {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.14); }
+            100% { transform: scale(1); }
+        }
+        .xp-pulse {
+            animation: xpPulse 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .flip-perspective {
+            perspective: 1400px;
+        }
+
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1);
+        }
+
+        .flip-card.is-flipped .flip-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.15rem;
+        }
+
+        .flip-back {
+            transform: rotateY(180deg);
+        }
+
+        .italic-underline {
+            position: relative;
+            display: inline-block;
+            color: #3B82F6;
+            font-style: italic;
+        }
+        .italic-underline::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 4px;
+            height: 7px;
+            background: rgba(59, 130, 246, 0.22);
+            border-radius: 999px;
+            z-index: -1;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.25);
+            border-radius: 999px;
+        }
+
+        .katex {
+            font-size: 1.05em;
+        }
+        .card-formula-box .katex {
+            font-size: 1.05em;
+        }
+
+        @keyframes modalPop {
+            0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-pop {
+            animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex antialiased selection:bg-blue-500/30 selection:text-blue-200">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-black/55 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="left-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[248px] shrink-0 bg-[var(--bg-sidebar)] border-r border-[var(--border-hairline)] flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0">
+        <div>
+            <div class="px-5 pt-6 pb-5 flex items-center justify-between">
+                <button onclick="navigateTo('overview')" class="flex items-center gap-3 text-left group">
+                    <div class="w-10 h-10 rounded-xl bg-white text-[#181A1F] flex items-center justify-center font-editorial text-2xl font-semibold shadow-xs transition-transform group-hover:scale-105">
+                        Σ
+                    </div>
+                    <div>
+                        <div class="font-editorial text-[28px] leading-none font-semibold tracking-tight text-[var(--ink-main)]">Серёга</div>
+                    </div>
+                </button>
+                <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-[var(--ink-muted)] hover:bg-white/5">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <nav class="px-3.5 space-y-6 mt-1">
+                <div>
+                    <div class="px-3 mb-2 text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)]/80">ОБУЧЕНИЕ</div>
+                    <div class="space-y-1">
+                        <button id="nav-overview" onclick="navigateTo('overview')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                                <span>Обзор</span>
+                            </span>
+                            <span class="text-[10px] opacity-40 font-mono">1</span>
+                        </button>
+
+                        <button id="nav-algebra" onclick="navigateTo('algebra')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all">
+                            <span class="flex items-center gap-3">
+                                <span class="w-4 text-center font-editorial text-lg font-semibold leading-none">Σ</span>
+                                <span>Алгебра</span>
+                            </span>
+                            <span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+                        </button>
+
+                        <button id="nav-geometry" onclick="navigateTo('geometry')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="triangle" class="w-4 h-4"></i>
+                                <span>Геометрия</span>
+                            </span>
+                            <span class="w-2 h-2 rounded-full bg-[#F97316]"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="px-3 mb-2 text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)]/80">ПРАКТИКА</div>
+                    <div class="space-y-1">
+                        <button id="nav-tasks" onclick="navigateTo('tasks')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                                <span>Задания</span>
+                            </span>
+                            <span class="text-[10px] opacity-40 font-mono">4</span>
+                        </button>
+
+                        <button id="nav-cards" onclick="navigateTo('cards')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="layers" class="w-4 h-4"></i>
+                                <span>Карточки</span>
+                            </span>
+                            <span class="text-[10px] opacity-40 font-mono">5</span>
+                        </button>
+
+                        <button id="nav-progress" onclick="navigateTo('progress')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                                <span>Прогресс</span>
+                            </span>
+                            <span class="text-[10px] opacity-40 font-mono">6</span>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Bottom Left Streak Card -->
+        <div class="p-4">
+            <div onclick="navigateTo('progress')" class="relative overflow-hidden cursor-pointer rounded-2xl bg-[#222733] border border-[#2E3545] p-3.5 flex items-center gap-3.5 transition-transform hover:-translate-y-0.5">
+                <div class="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-[#EA580C] shrink-0">
+                    <i data-lucide="flame" class="w-5 h-5 fill-[#F97316]/25"></i>
+                </div>
+                <div class="relative z-10">
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="sidebar-streak-days" class="font-editorial text-2xl font-bold leading-none text-[var(--ink-main)]">1</span>
+                        <span class="text-xs font-medium text-[var(--ink-muted)]">день</span>
+                    </div>
+                    <div class="text-[11px] text-[var(--ink-muted)] mt-0.5">серия занятий</div>
+                </div>
+                <div class="w-16 h-16 rounded-full bg-orange-500/10 -right-4 -bottom-5 absolute pointer-events-none"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="flex-1 min-w-0 flex flex-col relative">
+        <header class="sticky top-0 z-30 h-16 bg-[var(--bg-canvas)]/90 backdrop-blur-md border-b border-[var(--border-hairline)] px-4 sm:px-8 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--ink-main)]">
+                    <i data-lucide="menu" class="w-4 h-4"></i>
+                </button>
+                <div class="flex items-center gap-2 text-sm">
+                    <span class="text-[10.5px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)]">СЕРЁГА</span>
+                    <span class="text-[var(--ink-muted)]/60">/</span>
+                    <span id="breadcrumb-current" class="font-editorial text-[22px] font-semibold leading-none text-[var(--ink-main)]">Обзор</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="top-xp-pill" onclick="navigateTo('progress')" title="Опыт XP" class="h-9 px-3 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] flex items-center gap-1 text-xs font-bold text-blue-400 hover:border-blue-400/50 transition-colors">
+                    <span id="top-xp-value">0</span>
+                    <span class="text-[10px] uppercase opacity-75">XP</span>
+                </button>
+
+                <button onclick="navigateTo('progress')" title="Серия занятий" class="h-9 px-3 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] flex items-center gap-1.5 text-xs font-bold text-[#EA580C] hover:border-orange-400/50 transition-colors">
+                    <i data-lucide="flame" class="w-3.5 h-3.5 fill-[#F97316]/30"></i>
+                    <span id="top-streak-pill">1</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="app-content" class="flex-1 px-4 sm:px-8 lg:pl-10 lg:pr-36 py-7 max-w-[1360px] w-full mx-auto"></main>
+    </div>
+
+    <!-- RIGHT FIXED 3D PYRAMID WIDGET (ROTATES ON SCROLL WITH INERTIA) -->
+    <div id="pyramid-dock" class="pyramid-dock" aria-hidden="true">
+        <div class="pyramid-stage">
+            <div class="pyramid-halo"></div>
+            <div class="pyramid-ring"></div>
+            <div id="pyramid-3d" class="pyramid-3d">
+                <div class="pyramid-base"></div>
+                <div class="pyramid-face pyramid-face-front">
+                    <svg viewBox="0 0 84 92" preserveAspectRatio="none">
+                        <polygon points="42,1 1,91 83,91" fill="none" stroke="#60A5FA" stroke-width="1.35" stroke-opacity="0.85"/>
+                        <line x1="42" y1="1" x2="42" y2="91" stroke="#93C5FD" stroke-width="0.7" stroke-dasharray="2 2" stroke-opacity="0.45"/>
+                    </svg>
+                </div>
+                <div class="pyramid-face pyramid-face-right">
+                    <svg viewBox="0 0 84 92" preserveAspectRatio="none">
+                        <polygon points="42,1 1,91 83,91" fill="none" stroke="#FB923C" stroke-width="1.35" stroke-opacity="0.85"/>
+                        <line x1="42" y1="1" x2="42" y2="91" stroke="#FDBA74" stroke-width="0.7" stroke-dasharray="2 2" stroke-opacity="0.45"/>
+                    </svg>
+                </div>
+                <div class="pyramid-face pyramid-face-back">
+                    <svg viewBox="0 0 84 92" preserveAspectRatio="none">
+                        <polygon points="42,1 1,91 83,91" fill="none" stroke="#3B82F6" stroke-width="1.25" stroke-opacity="0.75"/>
+                    </svg>
+                </div>
+                <div class="pyramid-face pyramid-face-left">
+                    <svg viewBox="0 0 84 92" preserveAspectRatio="none">
+                        <polygon points="42,1 1,91 83,91" fill="none" stroke="#F97316" stroke-width="1.25" stroke-opacity="0.75"/>
+                    </svg>
+                </div>
+                <div class="pyramid-apex-dot"></div>
+            </div>
+        </div>
+        <div class="px-2.5 py-1 rounded-full bg-[#161920]/85 border border-[var(--border-hairline)] backdrop-blur-xs text-[9px] font-mono tracking-[0.14em] uppercase text-[var(--ink-muted)] flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#F97316]"></span>
+            <span id="pyramid-angle-label">0°</span>
+        </div>
+    </div>
+
+    <!-- MINI-COURSE & CHEAT SHEET MODAL -->
+    <div id="course-modal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="modal-pop w-full max-w-4xl rounded-3xl bg-[var(--bg-card)] border border-[var(--border-hairline)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-6 py-5 border-b border-[var(--border-hairline)] flex items-start justify-between gap-4 bg-[#161920]">
+                <div>
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span id="modal-badge" class="text-[10.5px] font-bold uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300">АЛГЕБРА</span>
+                        <span class="text-[11px] font-medium text-[var(--ink-muted)]">Мини-курс и шпаргалка</span>
+                    </div>
+                    <h3 id="modal-title" class="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--ink-main)] leading-tight">Название темы</h3>
+                </div>
+                <button onclick="closeCourseModal()" class="p-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--ink-muted)] hover:text-[var(--ink-main)] transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="modal-body" class="p-6 overflow-y-auto space-y-6"></div>
+
+            <div class="px-6 py-4 border-t border-[var(--border-hairline)] bg-[#161920] flex flex-col sm:flex-row items-center justify-between gap-3">
+                <button onclick="closeCourseModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-bold text-[var(--ink-main)] hover:bg-white/5 transition-colors">
+                    Закрыть
+                </button>
+                <button id="modal-practice-btn" class="w-full sm:w-auto px-6 py-2.5 rounded-full bg-white text-[#181A1F] text-xs font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2">
+                    <span>Перейти к заданиям по теме</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none transform translate-y-16 opacity-0 transition-all duration-300 bg-white text-[#181A1F] px-4 py-2.5 rounded-full shadow-lg text-xs font-bold flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+        <span id="toast-text">Готово</span>
+    </div>
+
+    <script>
+        const TOPICS = [
+            {
+                id: 'alg-reduction',
+                section: 'algebra',
+                order: 1,
+                title: 'Формулы приведения',
+                subtitle: 'Переходы через π/2, π, 3π/2 и знак функции по четвертям',
+                cards: [
+                    {
+                        id: 'fc-red-1',
+                        title: 'Синус и косинус при π/2 и π',
+                        sub: 'Формулы приведения · Алгебра',
+                        formula: `$$\\sin\\left(\\frac{\\pi}{2}\\pm\\alpha\\right)=\\cos\\alpha, \\quad \\cos\\left(\\frac{\\pi}{2}+\\alpha\\right)=-\\sin\\alpha$$
+                                  $$\\sin(\\pi\\pm\\alpha)=\\mp\\sin\\alpha, \\quad \\cos(\\pi\\pm\\alpha)=-\\cos\\alpha$$`
+                    },
+                    {
+                        id: 'fc-red-2',
+                        title: 'Тангенс при π/2 и π',
+                        sub: 'Формулы приведения · Алгебра',
+                        formula: `$$\\text{tg}\\left(\\frac{\\pi}{2}\\pm\\alpha\\right)=\\mp\\text{ctg}\\,\\alpha$$
+                                  $$\\text{tg}(\\pi\\pm\\alpha)=\\pm\\text{tg}\\,\\alpha$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🧭 <strong>Правило двух шагов:</strong> при $\\frac{\\pi}{2}$ и $\\frac{3\\pi}{2}$ меняем функцию на ко-функцию ($\\sin\\leftrightarrow\\cos$, $\\text{tg}\\leftrightarrow\\text{ctg}$), при $\\pi$ и $2\\pi$ — оставляем. Знак берём по исходной функции в четверти угла.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Определите четверть исходного угла и запишите знак исходной функции ($+$ или $-$).</li><li>Посмотрите на опорный угол: для $\\frac{\\pi}{2}, \\frac{3\\pi}{2}$ меняйте название функции, для $\\pi, 2\\pi$ — сохраняйте.</li><li>Подставьте аргумент $\\alpha$.</li></ol>`,
+                    example: {
+                        q: 'Упростите выражение: $\\cos\\left(\\frac{3\\pi}{2} - \\alpha\\right) + \\sin(\\pi + \\alpha)$',
+                        a: '$\\cos(\\frac{3\\pi}{2} - \\alpha)$ лежит в III четверти, где $\\cos < 0$, ось вертикальная $\\implies -\\sin\\alpha$.<br>$\\sin(\\pi + \\alpha)$ также в III четверти, где $\\sin < 0$, ось горизонтальная $\\implies -\\sin\\alpha$.<br>Сумма равна <strong>$-2\\sin\\alpha$</strong>.'
+                    }
+                }
+            },
+            {
+                id: 'alg-sum-diff',
+                section: 'algebra',
+                order: 2,
+                title: 'Тригонометрические формулы суммы и разности углов',
+                subtitle: 'Разложение и свёртывание sin(α ± β), cos(α ± β), tg(α ± β)',
+                cards: [
+                    {
+                        id: 'fc-sd-1',
+                        title: 'Синус суммы и разности',
+                        sub: 'Сумма и разность углов · Алгебра',
+                        formula: `$$\\sin(\\alpha + \\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta$$
+                                  $$\\sin(\\alpha - \\beta) = \\sin\\alpha\\cos\\beta - \\cos\\alpha\\sin\\beta$$`
+                    },
+                    {
+                        id: 'fc-sd-2',
+                        title: 'Косинус и тангенс суммы и разности',
+                        sub: 'Сумма и разность углов · Алгебра',
+                        formula: `$$\\cos(\\alpha \\pm \\beta) = \\cos\\alpha\\cos\\beta \\mp \\sin\\alpha\\sin\\beta$$
+                                  $$\\text{tg}(\\alpha \\pm \\beta) = \\frac{\\text{tg}\\alpha \\pm \\text{tg}\\beta}{1 \\mp \\text{tg}\\alpha\\text{tg}\\beta}$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🎯 У косинуса знак в формуле <strong>противоположный</strong> знаку в скобках: $\\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta$.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>В задачах на вычисление узнайте шаблон формулы и сверните выражение к табличному углу.</li><li>Для углов вида $75^\\circ$ или $15^\\circ$ разложите угол на сумму/разность табличных ($45^\\circ + 30^\\circ$, $45^\\circ - 30^\\circ$).</li></ol>`,
+                    example: {
+                        q: 'Найдите значение: $\\cos 52^\\circ \\cos 8^\\circ - \\sin 52^\\circ \\sin 8^\\circ$',
+                        a: 'Видим $\\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta = \\cos(\\alpha + \\beta) = \\cos(52^\\circ + 8^\\circ) = \\cos 60^\\circ = \\mathbf{0{,}5}$.'
+                    }
+                }
+            },
+            {
+                id: 'alg-double',
+                section: 'algebra',
+                order: 3,
+                title: 'Формулы двойного аргумента',
+                subtitle: 'Переход от 2α к α и свёртывание произведений',
+                cards: [
+                    {
+                        id: 'fc-dbl-1',
+                        title: 'Синус и тангенс двойного угла',
+                        sub: 'Двойной аргумент · Алгебра',
+                        formula: `$$\\sin 2\\alpha = 2\\sin\\alpha\\cos\\alpha$$
+                                  $$\\text{tg}\\,2\\alpha = \\frac{2\\text{tg}\\alpha}{1 - \\text{tg}^2\\alpha}$$`
+                    },
+                    {
+                        id: 'fc-dbl-2',
+                        title: 'Косинус двойного угла (3 формы)',
+                        sub: 'Двойной аргумент · Алгебра',
+                        formula: `$$\\cos 2\\alpha = \\cos^2\\alpha - \\sin^2\\alpha$$
+                                  $$\\cos 2\\alpha = 2\\cos^2\\alpha - 1 = 1 - 2\\sin^2\\alpha$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🔑 Если дан только $\\sin\\alpha$, берите $\\cos 2\\alpha = 1 - 2\\sin^2\\alpha$. Если дан только $\\cos\\alpha$ — берите $\\cos 2\\alpha = 2\\cos^2\\alpha - 1$.</p><p class="mt-2">👀 В произведениях часто прячется скрытая двойка: $6\\sin x \\cos x = 3 \\cdot (2\\sin x \\cos x) = 3\\sin 2x$.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Сравните углы в выражении: если один угол вдвое больше другого, примените формулу двойного угла.</li><li>Подберите подходящую формулу косинуса двойного угла под известную функцию.</li></ol>`,
+                    example: {
+                        q: 'Найдите $\\cos 2\\alpha$, если $\\sin\\alpha = -0{,}4$.',
+                        a: '$\\cos 2\\alpha = 1 - 2\\sin^2\\alpha = 1 - 2(-0{,}4)^2 = 1 - 2 \\cdot 0{,}16 = 1 - 0{,}32 = \\mathbf{0{,}68}$.'
+                    }
+                }
+            },
+            {
+                id: 'alg-sum-prod',
+                section: 'algebra',
+                order: 4,
+                title: 'Формулы преобразования суммы и разности в произведение',
+                subtitle: 'Разложение sin α ± sin β и cos α ± cos β на множители',
+                cards: [
+                    {
+                        id: 'fc-sp-1',
+                        title: 'Сумма и разность синусов',
+                        sub: 'Сумма/разность в произведение',
+                        formula: `$$\\sin\\alpha + \\sin\\beta = 2\\sin\\frac{\\alpha+\\beta}{2}\\cos\\frac{\\alpha-\\beta}{2}$$
+                                  $$\\sin\\alpha - \\sin\\beta = 2\\sin\\frac{\\alpha-\\beta}{2}\\cos\\frac{\\alpha+\\beta}{2}$$`
+                    },
+                    {
+                        id: 'fc-sp-2',
+                        title: 'Сумма и разность косинусов',
+                        sub: 'Сумма/разность в произведение',
+                        formula: `$$\\cos\\alpha + \\cos\\beta = 2\\cos\\frac{\\alpha+\\beta}{2}\\cos\\frac{\\alpha-\\beta}{2}$$
+                                  $$\\cos\\alpha - \\cos\\beta = -2\\sin\\frac{\\alpha+\\beta}{2}\\sin\\frac{\\alpha-\\beta}{2}$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🚨 <strong>Единственный минус впереди — в разности косинусов:</strong> $\\cos\\alpha - \\cos\\beta = \\mathbf{-2}\\sin\\frac{\\alpha+\\beta}{2}\\sin\\frac{\\alpha-\\beta}{2}$.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Вычислите полусумму $\\frac{\\alpha+\\beta}{2}$ и полуразность $\\frac{\\alpha-\\beta}{2}$.</li><li>Подставьте в формулу и проверьте знак перед двойкой.</li></ol>`,
+                    example: {
+                        q: 'Упростите: $\\frac{\\cos 75^\\circ + \\cos 15^\\circ}{\\cos 30^\\circ}$',
+                        a: '$\\cos 75^\\circ + \\cos 15^\\circ = 2\\cos 45^\\circ \\cos 30^\\circ$. Делим на $\\cos 30^\\circ$: $2\\cos 45^\\circ = 2 \\cdot \\frac{\\sqrt{2}}{2} = \\mathbf{\\sqrt{2}}$.'
+                    }
+                }
+            },
+            {
+                id: 'alg-powers',
+                section: 'algebra',
+                order: 5,
+                title: 'Свойства степеней числа',
+                subtitle: 'Целые, отрицательные и дробные показатели степени',
+                cards: [
+                    {
+                        id: 'fc-pow-1',
+                        title: 'Произведение, частное и степень степени',
+                        sub: 'Свойства степеней · Алгебра',
+                        formula: `$$a^n \\cdot a^m = a^{n+m}, \\quad \\frac{a^n}{a^m} = a^{n-m}$$
+                                  $$(a^n)^m = a^{nm}, \\quad (ab)^n = a^n b^n$$`
+                    },
+                    {
+                        id: 'fc-pow-2',
+                        title: 'Нулевая, отрицательная и рациональная степень',
+                        sub: 'Свойства степеней · Алгебра',
+                        formula: `$$a^0 = 1 \\;(a\\neq 0), \\quad a^{-n} = \\frac{1}{a^n}$$
+                                  $$a^{\\frac{m}{n}} = \\sqrt[n]{a^m} \\;(a > 0)$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🔄 Минус в показателе степени <strong>переворачивает</strong> число/дробь: $2^{-3} = \\frac{1}{8}$.</p><p class="mt-2">🌱 В дробной степени $a^{\\frac{m}{n}}$: числитель $m$ — степень, знаменатель $n$ — корень.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Разложите основания на простые множители ($8 = 2^3$, $9 = 3^2$).</li><li>При умножении показатели складывайте, при делении — вычитайте, при возведении степени в степень — перемножайте.</li></ol>`,
+                    example: {
+                        q: 'Вычислите: $8^{\\frac{1}{3}} + 4^{-1} \\cdot 16$',
+                        a: '$8^{\\frac{1}{3}} = \\sqrt[3]{8} = 2$; $4^{-1} \\cdot 16 = \\frac{1}{4} \\cdot 16 = 4$. Итого: $2 + 4 = \\mathbf{6}$.'
+                    }
+                }
+            },
+            {
+                id: 'alg-roots',
+                section: 'algebra',
+                order: 6,
+                title: 'Свойства корней n-ой степени',
+                subtitle: 'Арифметический корень, произведение, частное и модуль',
+                cards: [
+                    {
+                        id: 'fc-rt-1',
+                        title: 'Основные свойства корней n-ой степени',
+                        sub: 'Корни n-ой степени · Алгебра',
+                        formula: `$$\\sqrt[n]{ab} = \\sqrt[n]{a}\\sqrt[n]{b}, \\quad \\sqrt[n]{\\frac{a}{b}} = \\frac{\\sqrt[n]{a}}{\\sqrt[n]{b}}$$
+                                  $$\\sqrt[m]{\\sqrt[n]{a}} = \\sqrt[mn]{a}, \\quad \\sqrt[np]{a^{kp}} = \\sqrt[n]{a^k}$$`
+                    },
+                    {
+                        id: 'fc-rt-2',
+                        title: 'Корень чётной и нечётной степени из степени',
+                        sub: 'Обязательный модуль при чётной степени',
+                        formula: `$$\\sqrt[2k]{a^{2k}} = |a|$$
+                                  $$\\sqrt[2k+1]{a^{2k+1}} = a$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🛡️ <strong>Главное правило:</strong> $\\sqrt{a^2} = |a|$ и $\\sqrt[4]{a^4} = |a|$. Сначала ставим модуль, а затем раскрываем его по знаку выражения.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Для чётных показателей корня замените выражение вида $\\sqrt[2k]{f(x)^{2k}}$ на $|f(x)|$.</li><li>Определите знак $f(x)$ на заданном промежутке и раскройте модуль.</li></ol>`,
+                    example: {
+                        q: 'Упростите $\\sqrt{(x - 3)^2}$ при $x < 3$.',
+                        a: '$\\sqrt{(x - 3)^2} = |x - 3|$. Так как $x < 3$, то $x - 3 < 0$, значит $|x - 3| = \\mathbf{3 - x}$.'
+                    }
+                }
+            },
+            {
+                id: 'alg-irrational',
+                section: 'algebra',
+                order: 7,
+                title: 'Иррациональные уравнения (все виды школьного курса)',
+                subtitle: '√f(x)=a, √f(x)=√g(x), √f(x)=g(x), замена переменной',
+                cards: [
+                    {
+                        id: 'fc-irr-1',
+                        title: 'Базовые иррациональные уравнения',
+                        sub: 'Все виды · Уравнения',
+                        formula: `$$\\sqrt{f(x)} = a \\;(a\\ge 0) \\iff f(x) = a^2$$
+                                  $$\\sqrt{f(x)} = \\sqrt{g(x)} \\iff \\begin{cases} f(x) = g(x) \\\\ f(x) \\ge 0 \\end{cases}$$`
+                    },
+                    {
+                        id: 'fc-irr-2',
+                        title: 'Уравнение с функцией в правой части и замена',
+                        sub: 'Проверка неотрицательности правой части',
+                        formula: `$$\\sqrt{f(x)} = g(x) \\iff \\begin{cases} f(x) = g^2(x) \\\\ g(x) \\ge 0 \\end{cases}$$
+                                  $$\\text{Замена: } t = \\sqrt{h(x)} \\ge 0$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>⚠️ В уравнении $\\sqrt{f(x)} = g(x)$ всегда проверяйте условие <strong>$g(x) \\ge 0$</strong> — оно отсекает посторонние корни после возведения в квадрат.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li><strong>√f(x) = a:</strong> при $a < 0$ решений нет; при $a \\ge 0$ решаем $f(x) = a^2$.</li><li><strong>√f(x) = g(x):</strong> записываем систему $f(x) = g^2(x)$ и $g(x) \\ge 0$.</li><li><strong>Повторный корень:</strong> используйте замену $t = \\sqrt{\\dots} \\ge 0$ или уедините один корень перед возведением в квадрат.</li></ol>`,
+                    example: {
+                        q: 'Решите уравнение: $\\sqrt{2x + 3} = x$.',
+                        a: 'Условие $x \\ge 0$. Возводим в квадрат: $2x + 3 = x^2 \\implies x^2 - 2x - 3 = 0 \\implies x_1 = 3$, $x_2 = -1$ (не подходит, т.к. $-1 < 0$). Ответ: <strong>$3$</strong>.'
+                    }
+                }
+            },
+            {
+                id: 'alg-deriv-rules',
+                section: 'algebra',
+                order: 8,
+                title: 'Правила вычисления производных',
+                subtitle: 'Таблица производных, произведение, частное и сложная функция',
+                cards: [
+                    {
+                        id: 'fc-dr-1',
+                        title: 'Таблица производных основных функций',
+                        sub: 'Производные · Алгебра',
+                        formula: `$$(x^n)' = nx^{n-1}, \\quad (\\sqrt{x})' = \\frac{1}{2\\sqrt{x}}, \\quad (e^x)' = e^x$$
+                                  $$(\\ln x)' = \\frac{1}{x}, \\quad (\\sin x)' = \\cos x, \\quad (\\cos x)' = -\\sin x$$`
+                    },
+                    {
+                        id: 'fc-dr-2',
+                        title: 'Правила дифференцирования и сложная функция',
+                        sub: 'Произведение, частное и «матрёшка»',
+                        formula: `$$(uv)' = u'v + uv', \\quad \\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$$
+                                  $$\\big(f(g(x))\\big)' = f'(g(x)) \\cdot g'(x)$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🪆 <strong>Сложная функция:</strong> сначала берём производную «снаружи» (степень, синус, экспонента), затем умножаем на производную «внутри».</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Разбейте сумму/разность на слагаемые и вынесите константы за знак производной.</li><li>Примените правило произведения, частного или сложной функции.</li></ol>`,
+                    example: {
+                        q: 'Найдите производную функции $y = (5x + 2)^4$.',
+                        a: '$y\' = 4(5x + 2)^3 \\cdot (5x + 2)\' = 4(5x + 2)^3 \\cdot 5 = \\mathbf{20(5x + 2)^3}$.'
+                    }
+                }
+            },
+            {
+                id: 'alg-deriv-geom',
+                section: 'algebra',
+                order: 9,
+                title: 'Геометрический смысл производной',
+                subtitle: 'Угловой коэффициент касательной k = tg α = f′(x₀)',
+                cards: [
+                    {
+                        id: 'fc-dg-1',
+                        title: 'Производная и касательная к графику',
+                        sub: 'Геометрический смысл производной',
+                        formula: `$$f'(x_0) = k = \\text{tg}\\,\\alpha$$
+                                  $$y = f(x_0) + f'(x_0)(x - x_0)$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>📐 На клетчатом рисунке найдите две точки на касательной, достройте прямоугольный треугольник и разделите $\\Delta y$ на $\\Delta x$. Касательная параллельна прямой $y = kx + b$, когда $f'(x_0) = k$.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Найдите производную $f'(x)$ заданной функции.</li><li>Приравняйте $f'(x_0)$ к угловому коэффициенту $k$ (или $\\text{tg}\\,\\alpha$) и найдите $x_0$.</li></ol>`,
+                    example: {
+                        q: 'Касательная к $y = x^2 - 4x + 1$ параллельна прямой $y = 6x$. Найдите $x_0$.',
+                        a: '$y\' = 2x - 4$. Приравниваем к $6$: $2x_0 - 4 = 6 \\implies 2x_0 = 10 \\implies x_0 = \\mathbf{5}$.'
+                    }
+                }
+            },
+            {
+                id: 'alg-functions',
+                section: 'algebra',
+                order: 10,
+                title: 'Функции, графики, область определения, множество значений и сдвиг графиков',
+                subtitle: 'D(f), E(f), стандартные функции и параллельный перенос',
+                cards: [
+                    {
+                        id: 'fc-fn-1',
+                        title: 'D(f) и E(f) ключевых функций',
+                        sub: 'Область определения и множество значений',
+                        formula: `$$y = \\sqrt{x}: \\; D=[0;+\\infty),\\; E=[0;+\\infty)$$
+                                  $$y = a^x: \\; D=\\mathbb{R},\\; E=(0;+\\infty); \\quad y = \\log_a x: \\; D=(0;+\\infty),\\; E=\\mathbb{R}$$`
+                    },
+                    {
+                        id: 'fc-fn-2',
+                        title: 'Сдвиги графиков функций',
+                        sub: 'Преобразования y = f(x + a) + b',
+                        formula: `$$y = f(x - a) \\text{ — вправо на } a; \\quad y = f(x + a) \\text{ — влево на } a \\;(a > 0)$$
+                                  $$y = f(x) + b \\text{ — вверх на } b; \\quad y = f(x) - b \\text{ — вниз на } b \\;(b > 0)$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🧭 <strong>«X — наоборот, Y — честно»:</strong> $(x - 2)$ сдвигает график вправо на $2$, а $+2$ снаружи — вверх на $2$.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Выпишите все ограничения на $x$ для нахождения $D(f)$ и найдите их пересечение.</li><li>Определите базовый график и сдвиги по осям $Ox$ и $Oy$ для нахождения вершины или $E(f)$.</li></ol>`,
+                    example: {
+                        q: 'Найдите множество значений функции $y = (x - 1)^2 - 7$.',
+                        a: 'Так как $(x - 1)^2 \\ge 0$, наименьшее значение равно $-7$. Значит, $E(f) = \\mathbf{[-7; +\\infty)}$.'
+                    }
+                }
+            },
+            {
+                id: 'alg-quad-ineq',
+                section: 'algebra',
+                order: 11,
+                title: 'Квадратные неравенства',
+                subtitle: 'ax² + bx + c ≷ 0 через корни и параболу',
+                cards: [
+                    {
+                        id: 'fc-qi-1',
+                        title: 'Корни и направление ветвей параболы',
+                        sub: 'Квадратные неравенства · Алгебра',
+                        formula: `$$D = b^2 - 4ac, \\quad x_{1,2} = \\frac{-b \\pm \\sqrt{D}}{2a}$$
+                                  $$a > 0 \\implies \\text{ветви вверх}; \\quad a < 0 \\implies \\text{ветви вниз}$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>📈 Сделайте старший коэффициент положительным ($a > 0$): тогда при $D > 0$ знак $> 0$ даёт «края» $(-\\infty; x_1) \\cup (x_2; +\\infty)$, а знак $< 0$ — «середину» $(x_1; x_2)$.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Приведите квадратное неравенство к виду $ax^2 + bx + c \\gtrless 0$ (при необходимости умножьте на $-1$ и смените знак).</li><li>Найдите корни уравнения и отметьте их на оси $Ox$.</li><li>Выберите нужный интервал по знаку неравенства.</li></ol>`,
+                    example: {
+                        q: 'Решите неравенство: $x^2 - x - 6 < 0$.',
+                        a: 'Корни $x^2 - x - 6 = 0$: $x_1 = -2$, $x_2 = 3$. Ветви вверх, знак $< 0$ $\\implies$ промежуток между корнями: <strong>$(-2; 3)$</strong>.'
+                    }
+                }
+            },
+            {
+                id: 'alg-intervals',
+                section: 'algebra',
+                order: 12,
+                title: 'Метод интервалов',
+                subtitle: 'Рациональные неравенства, знаменатель ≠ 0 и чётная кратность',
+                cards: [
+                    {
+                        id: 'fc-int-1',
+                        title: 'Правило знаков и кратности корней',
+                        sub: 'Метод интервалов · Неравенства',
+                        formula: `$$\\frac{P(x)}{Q(x)} \\gtrless 0 \\implies Q(x) \\neq 0$$
+                                  $$(x - a)^{2k+1}: \\text{ знак меняем}; \\quad (x - a)^{2k}: \\text{ знак сохраняем}$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🚩 Над скобкой в чётной степени знак при переходе не меняется. Корни знаменателя <strong>всегда выколотые</strong>.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Перенесите всё в одну часть, получите $0$ справа и разложите на множители.</li><li>Отметьте нули числителя и знаменателя на числовой прямой.</li><li>Определите знак на правом интервале и двигайтесь влево с учётом кратности.</li></ol>`,
+                    example: {
+                        q: 'Решите неравенство: $\\frac{(x - 2)(x + 1)}{x - 5} > 0$.',
+                        a: 'Точки $-1, 2, 5$ выколотые. Знаки справа налево: при $x = 6$ знак $+$, далее $-$, $+$, $-$. Нам нужно $> 0$: <strong>$(-1; 2) \\cup (5; +\\infty)$</strong>.'
+                    }
+                }
+            },
+            {
+                id: 'alg-systems-eq',
+                section: 'algebra',
+                order: 13,
+                title: 'Системы уравнений',
+                subtitle: 'Подстановка, сложение, однородные и симметрические системы',
+                cards: [
+                    {
+                        id: 'fc-se-1',
+                        title: 'Методы решения систем уравнений',
+                        sub: 'Системы уравнений · Алгебра',
+                        formula: `$$\\text{Подстановка / Сложение / Замена}$$
+                                  $$u = x + y, \\quad v = xy \\implies x^2 + y^2 = u^2 - 2v$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🎯 Внимательно читайте вопрос: иногда просят найти $x + y$, $xy$ или значение конкретного выражения, а не только пару чисел.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Выберите удобный метод: выразите переменную, сложите/вычтите уравнения или введите замену.</li><li>Найдите соответствующие значения второй переменной для каждого корня.</li></ol>`,
+                    example: {
+                        q: 'Найдите $x + y$ из системы $\\begin{cases} 3x + y = 11 \\\\ x - y = 1 \\end{cases}$.',
+                        a: 'Сложим уравнения: $4x = 12 \\implies x = 3$. Тогда $y = 3 - 1 = 2$. Сумма: $3 + 2 = \\mathbf{5}$.'
+                    }
+                }
+            },
+            {
+                id: 'alg-systems-ineq',
+                section: 'algebra',
+                order: 14,
+                title: 'Системы, совокупности и двойные неравенства',
+                subtitle: 'Пересечение { и объединение [ и цепочки a < f(x) < b',
+                cards: [
+                    {
+                        id: 'fc-si-1',
+                        title: 'Система, совокупность и двойное неравенство',
+                        sub: 'Неравенства · Алгебра',
+                        formula: `$$\\begin{cases} f(x)>0 \\\\ g(x)>0 \\end{cases} \\to A \\cap B; \\quad \\left[\\begin{array}{l} f(x)>0 \\\\ g(x)>0 \\end{array}\\right. \\to A \\cup B$$
+                                  $$a < f(x) < b \\iff \\begin{cases} f(x) > a \\\\ f(x) < b \\end{cases}$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🤝 Фигурная скобка <strong>{</strong> = пересечение (оба условия сразу). Квадратная <strong>[</strong> = объединение (хотя бы одно).</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Решите каждое неравенство отдельно и нанесите решения на общую числовую ось.</li><li>Возьмите пересечение для системы или объединение для совокупности.</li></ol>`,
+                    example: {
+                        q: 'Решите двойное неравенство: $-6 < 3x < 9$.',
+                        a: 'Разделим все части на $3$: $-2 < x < 3$, то есть <strong>$(-2; 3)$</strong>.'
+                    }
+                }
+            },
+            {
+                id: 'alg-fsu',
+                section: 'algebra',
+                order: 15,
+                title: 'Формулы сокращённого умножения (ФСУ)',
+                subtitle: 'Квадраты, разность квадратов, сумма и разность кубов',
+                cards: [
+                    {
+                        id: 'fc-fsu-1',
+                        title: 'Квадраты и разность квадратов',
+                        sub: 'ФСУ · Алгебра',
+                        formula: `$$a^2 - b^2 = (a - b)(a + b)$$
+                                  $$(a \\pm b)^2 = a^2 \\pm 2ab + b^2$$`
+                    },
+                    {
+                        id: 'fc-fsu-2',
+                        title: 'Сумма и разность кубов',
+                        sub: 'ФСУ · Алгебра',
+                        formula: `$$a^3 \\pm b^3 = (a \\pm b)(a^2 \\mp ab + b^2)$$
+                                  $$(a \\pm b)^3 = a^3 \\pm 3a^2b + 3ab^2 \\pm b^3$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🧠 В формуле $a^3 \\pm b^3$ первая скобка повторяет знак, а во второй — неполный квадрат с противоположным знаком.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Определите, какая степень (2-я или 3-я) и какой знак стоят в выражении.</li><li>Примените формулу для раскрытия скобок или разложения на множители.</li></ol>`,
+                    example: {
+                        q: 'Вычислите: $53^2 - 47^2$.',
+                        a: '$(53 - 47)(53 + 47) = 6 \\cdot 100 = \\mathbf{600}$.'
+                    }
+                }
+            },
+            {
+                id: 'geo-circle',
+                section: 'geometry',
+                order: 1,
+                title: 'Окружность и круг',
+                subtitle: 'Длина окружности, площадь круга и сектора, уравнение окружности, углы, касательные и хорды',
+                cards: [
+                    {
+                        id: 'fc-geo-1',
+                        title: 'Длина окружности, площадь круга и сектора',
+                        sub: 'Окружность и круг · Геометрия',
+                        formula: `$$C = 2\\pi R = \\pi D, \\quad S_{\\text{круга}} = \\pi R^2$$
+                                  $$l_{\\text{дуги}} = \\frac{\\pi R \\alpha}{180^\\circ}, \\quad S_{\\text{сектора}} = \\frac{\\pi R^2 \\alpha}{360^\\circ}$$`
+                    },
+                    {
+                        id: 'fc-geo-2',
+                        title: 'Уравнение окружности',
+                        sub: 'Окружность и круг · Координаты',
+                        formula: `$$(x - x_0)^2 + (y - y_0)^2 = R^2$$
+                                  $$\\text{Центр } O(x_0; y_0), \\quad \\text{радиус } R$$`
+                    },
+                    {
+                        id: 'fc-geo-3',
+                        title: 'Вписанные и центральные углы',
+                        sub: 'Окружность и круг · Углы',
+                        formula: `$$\\angle AOB_{\\text{центр}} = \\smile AB$$
+                                  $$\\angle ACB_{\\text{впис}} = \\frac{1}{2}\\smile AB = \\frac{1}{2}\\angle AOB$$`
+                    },
+                    {
+                        id: 'fc-geo-4',
+                        title: 'Касательные, хорды и секущие',
+                        sub: 'Окружность и круг · Отрезки',
+                        formula: `$$r \\perp \\text{касательной}, \\quad AM \\cdot MB = CM \\cdot MD$$
+                                  $$AB^2 = AC \\cdot AD \\quad (AB \\text{ — касательная})$$`
+                    },
+                    {
+                        id: 'fc-geo-5',
+                        title: 'Вписанная и описанная окружности',
+                        sub: 'Окружность и круг · Многоугольники',
+                        formula: `$$S = p \\cdot r, \\quad R_{\\text{прям. }\\triangle} = \\frac{c}{2}$$
+                                  $$a + c = b + d \\; (\\text{впис.}), \\quad \\angle A + \\angle C = 180^\\circ \\; (\\text{опис.})$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>⭕ <strong>Площадь</strong> содержит $R^2$, а <strong>длина окружности</strong> $2\\pi R$ — первую степень $R$.</p><p class="mt-2">📐 Вписанный угол на диаметр равен $90^\\circ$. Радиус к точке касания всегда перпендикулярен касательной.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Проведите радиусы в точки касания или концы хорд — часто образуется прямоугольный треугольник.</li><li>Свяжите центральный и вписанный углы через общую дугу.</li><li>Примените теорему Пифагора или свойства пропорциональных отрезков.</li></ol>`,
+                    svgDiagram: `
+                        <div class="p-4 rounded-2xl bg-[#161920] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-around gap-6">
+                            <svg viewBox="0 0 180 170" class="w-40 h-40">
+                                <circle cx="90" cy="85" r="62" fill="none" stroke="#3B82F6" stroke-width="2"/>
+                                <path d="M 46 130 A 62 62 0 0 0 134 130" fill="none" stroke="#F97316" stroke-width="3.5"/>
+                                <line x1="90" y1="85" x2="46" y2="130" stroke="#3B82F6" stroke-width="1.8"/>
+                                <line x1="90" y1="85" x2="134" y2="130" stroke="#3B82F6" stroke-width="1.8"/>
+                                <line x1="90" y1="23" x2="46" y2="130" stroke="#10B981" stroke-width="1.8"/>
+                                <line x1="90" y1="23" x2="134" y2="130" stroke="#10B981" stroke-width="1.8"/>
+                                <text x="95" y="84" font-size="11" font-weight="bold" fill="#60A5FA">O (2α)</text>
+                                <text x="86" y="16" font-size="11" font-weight="bold" fill="#34D399">C (α)</text>
+                                <text x="32" y="140" font-size="11" font-weight="bold" fill="#F4F2ED">A</text>
+                                <text x="138" y="140" font-size="11" font-weight="bold" fill="#F4F2ED">B</text>
+                            </svg>
+                            <div class="text-xs sm:text-sm space-y-1.5 max-w-xs text-[var(--ink-muted)]">
+                                <p class="font-bold text-[var(--ink-main)]">Чертёж к теореме об углах:</p>
+                                <p>Центральный угол $\\angle AOB$ и вписанный угол $\\angle ACB$ опираются на дугу $AB$, поэтому $\\angle ACB = \\frac{1}{2}\\angle AOB$.</p>
+                            </div>
+                        </div>
+                    `,
+                    example: {
+                        q: 'Окружность задана уравнением $(x - 2)^2 + (y + 5)^2 = 36$. Укажите центр и радиус.',
+                        a: 'Центр имеет координаты <strong>$(2; -5)$</strong>, радиус $R = \\sqrt{36} = \\mathbf{6}$.'
+                    }
+                }
+            }
+        ];
+
+        const TASKS = [
+            {
+                id: 'task-1', topicId: 'alg-reduction', section: 'algebra', part: 'Часть А', type: 'choice',
+                question: 'Найдите значение выражения $\\frac{6\\cos 120^\\circ}{\\cos 60^\\circ}$ с применением формул приведения.',
+                options: ['-6', '6', '-3', '3'],
+                correct: '-6',
+                explanation: '$\\cos 120^\\circ = \\cos(180^\\circ - 60^\\circ) = -\\cos 60^\\circ$. Делим $-6\\cos 60^\\circ$ на $\\cos 60^\\circ$ и получаем <strong>$-6$</strong>.'
+            },
+            {
+                id: 'task-2', topicId: 'alg-sum-diff', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Вычислите: $4(\\sin 20^\\circ \\cos 10^\\circ + \\cos 20^\\circ \\sin 10^\\circ)$.',
+                placeholder: 'Введите число...',
+                correct: '2',
+                explanation: '$\\sin 20^\\circ \\cos 10^\\circ + \\cos 20^\\circ \\sin 10^\\circ = \\sin(20^\\circ + 10^\\circ) = \\sin 30^\\circ = 0{,}5$. Умножаем на $4$: $4 \\cdot 0{,}5 = \\mathbf{2}$.'
+            },
+            {
+                id: 'task-3', topicId: 'alg-double', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Найдите значение выражения $\\frac{10\\sin 15^\\circ \\cos 15^\\circ}{\\sin 30^\\circ}$.',
+                placeholder: 'Введите число...',
+                correct: '5',
+                explanation: '$10\\sin 15^\\circ \\cos 15^\\circ = 5 \\cdot (2\\sin 15^\\circ \\cos 15^\\circ) = 5\\sin 30^\\circ$. Сокращаем на $\\sin 30^\\circ$ и получаем <strong>$5$</strong>.'
+            },
+            {
+                id: 'task-4', topicId: 'alg-sum-prod', section: 'algebra', part: 'Часть А', type: 'choice',
+                question: 'Чему равно выражение $\\sin 50^\\circ - \\sin 10^\\circ$?',
+                options: ['2 sin 20° cos 30°', '-2 sin 20° sin 30°', '2 cos 20° sin 30°', '2 sin 30° cos 20°'],
+                correct: '2 sin 20° cos 30°',
+                explanation: '$\\sin\\alpha - \\sin\\beta = 2\\sin\\frac{\\alpha-\\beta}{2}\\cos\\frac{\\alpha+\\beta}{2} = 2\\sin\\frac{40^\\circ}{2}\\cos\\frac{60^\\circ}{2} = \\mathbf{2\\sin 20^\\circ \\cos 30^\\circ}$.'
+            },
+            {
+                id: 'task-5', topicId: 'alg-powers', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Найдите значение выражения: $\\frac{3^4 \\cdot 9^2}{27^2}$.',
+                placeholder: 'Введите число...',
+                correct: '9',
+                explanation: '$9^2 = (3^2)^2 = 3^4$, $27^2 = (3^3)^2 = 3^6$. Получаем $\\frac{3^4 \\cdot 3^4}{3^6} = 3^{8-6} = 3^2 = \\mathbf{9}$.'
+            },
+            {
+                id: 'task-6', topicId: 'alg-roots', section: 'algebra', part: 'Часть А', type: 'choice',
+                question: 'Упростите выражение $\\sqrt{(a - 5)^2}$ при $a > 5$.',
+                options: ['a - 5', '5 - a', '|a + 5|', 'a + 5'],
+                correct: 'a - 5',
+                explanation: '$\\sqrt{(a - 5)^2} = |a - 5|$. Так как $a > 5$, разность положительна, поэтому модуль раскрывается без смены знака: <strong>$a - 5$</strong>.'
+            },
+            {
+                id: 'task-7', topicId: 'alg-irrational', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Решите иррациональное уравнение: $\\sqrt{4x - 3} = 5$.',
+                placeholder: 'Введите x...',
+                correct: '7',
+                explanation: 'Возводим в квадрат: $4x - 3 = 25 \\implies 4x = 28 \\implies x = \\mathbf{7}$.'
+            },
+            {
+                id: 'task-8', topicId: 'alg-irrational', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Решите уравнение $\\sqrt{6 + x} = x$. (В ответ запишите корень).',
+                placeholder: 'Введите x...',
+                correct: '3',
+                explanation: 'При $x \\ge 0$: $6 + x = x^2 \\implies x^2 - x - 6 = 0 \\implies x_1 = 3$, $x_2 = -2$ (не подходит по условию $x \\ge 0$). Ответ: <strong>$3$</strong>.'
+            },
+            {
+                id: 'task-9', topicId: 'alg-deriv-rules', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Найдите значение производной функции $f(x) = x^3 - 4x + 7$ в точке $x_0 = 2$.',
+                placeholder: 'Введите число...',
+                correct: '8',
+                explanation: '$f\'(x) = 3x^2 - 4$. Подставляем $x_0 = 2$: $f\'(2) = 3 \\cdot 4 - 4 = 12 - 4 = \\mathbf{8}$.'
+            },
+            {
+                id: 'task-10', topicId: 'alg-deriv-geom', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Прямая $y = 4x - 1$ параллельна касательной к графику $y = x^2 + 2x$. Найдите абсциссу точки касания.',
+                placeholder: 'Введите x₀...',
+                correct: '1',
+                explanation: '$y\' = 2x + 2 = 4 \\implies 2x = 2 \\implies x = \\mathbf{1}$.'
+            },
+            {
+                id: 'task-11', topicId: 'alg-functions', section: 'algebra', part: 'Часть А', type: 'choice',
+                question: 'Какой сдвиг переводит график $y = x^2$ в график $y = (x - 3)^2 + 4$?',
+                options: ['На 3 вправо и на 4 вверх', 'На 3 влево и на 4 вверх', 'На 3 вправо и на 4 вниз', 'На 3 влево и на 4 вниз'],
+                correct: 'На 3 вправо и на 4 вверх',
+                explanation: '$(x - 3)^2$ сдвигает параболу на $3$ единицы вправо, а $+4$ — на $4$ единицы вверх.'
+            },
+            {
+                id: 'task-12', topicId: 'alg-quad-ineq', section: 'algebra', part: 'Часть А', type: 'choice',
+                question: 'Решите квадратное неравенство: $x^2 - 4 \\le 0$.',
+                options: ['[-2; 2]', '(-∞; -2] ∪ [2; +∞)', '(-2; 2)', '[0; 4]'],
+                correct: '[-2; 2]',
+                explanation: 'Корни $x^2 - 4 = 0$: $\\pm 2$. Ветви вверх, знак $\\le 0$ $\\implies$ отрезок <strong>$[-2; 2]$</strong>.'
+            },
+            {
+                id: 'task-13', topicId: 'alg-intervals', section: 'algebra', part: 'Часть А', type: 'choice',
+                question: 'Решите неравенство методом интервалов: $\\frac{x - 1}{x + 4} > 0$.',
+                options: ['(-∞; -4) ∪ (1; +∞)', '(-4; 1)', '[-4; 1]', '(-∞; 1) ∪ (4; +∞)'],
+                correct: '(-∞; -4) ∪ (1; +∞)',
+                explanation: 'Точки $-4$ и $1$ выколотые. На интервалах справа налево знаки $+$, $-$, $+$. Нам подходит $> 0$: <strong>$(-\\infty; -4) \\cup (1; +\\infty)$</strong>.'
+            },
+            {
+                id: 'task-14', topicId: 'alg-systems-eq', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Решите систему $\\begin{cases} x + 2y = 8 \\\\ x - 2y = 2 \\end{cases}$. Чему равно $x$?',
+                placeholder: 'Введите x...',
+                correct: '5',
+                explanation: 'Сложим уравнения: $2x = 10 \\implies x = \\mathbf{5}$.'
+            },
+            {
+                id: 'task-15', topicId: 'alg-systems-ineq', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Сколько целых чисел является решением двойного неравенства $-2 < x \\le 3$?',
+                placeholder: 'Введите количество...',
+                correct: '5',
+                explanation: 'Целые числа в промежутке $(-2; 3]$: $-1, 0, 1, 2, 3$ — всего <strong>$5$</strong> чисел.'
+            },
+            {
+                id: 'task-16', topicId: 'alg-fsu', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Вычислите: $\\frac{64^2 - 36^2}{28}$.',
+                placeholder: 'Введите число...',
+                correct: '100',
+                explanation: '$64^2 - 36^2 = (64 - 36)(64 + 36) = 28 \\cdot 100$. Делим на $28$ и получаем <strong>$100$</strong>.'
+            },
+            {
+                id: 'task-17', topicId: 'geo-circle', section: 'geometry', part: 'Часть B', type: 'input',
+                question: 'Центральный угол равен $124^\\circ$. Найдите вписанный угол, опирающийся на ту же дугу (в градусах).',
+                placeholder: 'Градусы...',
+                correct: '62',
+                explanation: 'Вписанный угол равен половине центрального: $\\frac{124^\\circ}{2} = \\mathbf{62^\\circ}$.'
+            },
+            {
+                id: 'task-18', topicId: 'geo-circle', section: 'geometry', part: 'Часть B', type: 'input',
+                question: 'Из точки $A$ к окружности с центром $O$ проведена касательная $AB$ ($B$ — точка касания). Найдите $AB$, если радиус окружности равен $8$, а $OA = 10$.',
+                placeholder: 'Введите длину...',
+                correct: '6',
+                explanation: 'В прямоугольном треугольнике $ABO$ ($\\angle B = 90^\\circ$): $AB = \\sqrt{10^2 - 8^2} = \\sqrt{100 - 64} = \\sqrt{36} = \\mathbf{6}$.'
+            },
+            {
+                id: 'task-19', topicId: 'geo-circle', section: 'geometry', part: 'Часть B', type: 'input',
+                question: 'Один из противоположных углов четырёхугольника, вписанного в окружность, равен $78^\\circ$. Найдите другой противоположный угол (в градусах).',
+                placeholder: 'Градусы...',
+                correct: '102',
+                explanation: 'Сумма противоположных углов вписанного четырёхугольника равна $180^\\circ$: $180^\\circ - 78^\\circ = \\mathbf{102^\\circ}$.'
+            },
+            {
+                id: 'task-20', topicId: 'geo-circle', section: 'geometry', part: 'Часть А', type: 'choice',
+                question: 'Радиус круга равен $4$. Чему равна площадь этого круга?',
+                options: ['16π', '8π', '4π', '32π'],
+                correct: '16π',
+                explanation: 'Площадь круга $S = \\pi R^2 = \\pi \\cdot 4^2 = \\mathbf{16\\pi}$.'
+            }
+        ];
+
+        const DEFAULT_STATE = {
+            page: 'overview',
+            cardsSection: 'algebra',
+            cardsTopic: 'all',
+            onlyUnlearnedCards: false,
+            tasksSection: 'algebra',
+            tasksTopic: 'all',
+            onlyFailedTasks: false,
+            searchQuery: '',
+            flipped: [],
+            learnedCards: [],
+            solvedTasks: [],
+            failedTasks: [],
+            streak: 1
+        };
+
+        let appState = loadState();
+        let examSession = null;
+        let examTimerId = null;
+        let scrollRevealObserver = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem('formula_ct_ce_state_v1');
+                if (!raw) return { ...DEFAULT_STATE };
+                return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+            } catch {
+                return { ...DEFAULT_STATE };
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('formula_ct_ce_state_v1', JSON.stringify(appState));
+            updateGlobalCounters();
+        }
+
+        function getTotalCardsCount() {
+            return TOPICS.reduce((acc, t) => acc + t.cards.length, 0);
+        }
+
+        function getTotalTasksCount() {
+            return TASKS.length;
+        }
+
+        function getXP() {
+            return appState.solvedTasks.length * 10 + appState.learnedCards.length * 5;
+        }
+
+        function updateGlobalCounters(pulseXp = false) {
+            document.getElementById('sidebar-streak-days').textContent = appState.streak;
+            document.getElementById('top-streak-pill').textContent = appState.streak;
+            const xpEl = document.getElementById('top-xp-value');
+            const xpPill = document.getElementById('top-xp-pill');
+            if (xpEl) xpEl.textContent = getXP();
+            if (pulseXp && xpPill) {
+                xpPill.classList.remove('xp-pulse');
+                void xpPill.offsetWidth;
+                xpPill.classList.add('xp-pulse');
+            }
+        }
+
+        /* =========================================================
+           НАБЛЮДАТЕЛЬ ПОЯВЛЕНИЯ И ИСЧЕЗНОВЕНИЯ ПРИ СКРОЛЛЕ
+           ========================================================= */
+        function initScrollReveal(rootContainer) {
+            if (scrollRevealObserver) {
+                scrollRevealObserver.disconnect();
+                scrollRevealObserver = null;
+            }
+
+            if (!rootContainer) return;
+            const elements = Array.from(rootContainer.querySelectorAll('.scroll-reveal'));
+            if (!elements.length) return;
+
+            scrollRevealObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    const el = entry.target;
+                    if (entry.isIntersecting) {
+                        el.classList.remove('exit-top', 'exit-bottom');
+                        el.classList.add('is-visible');
+                    } else {
+                        el.classList.remove('is-visible');
+                        // Определяем, ушёл ли элемент выше или ниже видимой области
+                        if (entry.boundingClientRect.top < 0) {
+                            el.classList.add('exit-top');
+                            el.classList.remove('exit-bottom');
+                        } else {
+                            el.classList.add('exit-bottom');
+                            el.classList.remove('exit-top');
+                        }
+                    }
+                });
+            }, {
+                threshold: 0.08,
+                rootMargin: '-24px 0px -24px 0px'
+            });
+
+            elements.forEach((el) => {
+                const rect = el.getBoundingClientRect();
+                const inInitialView = rect.top < window.innerHeight * 0.94 && rect.bottom > 24;
+                if (inInitialView) {
+                    // Элементы в первом экране плавно проявляются сразу без задержки
+                    el.style.setProperty('--reveal-delay', '0ms');
+                    requestAnimationFrame(() => {
+                        el.classList.remove('exit-top', 'exit-bottom');
+                        el.classList.add('is-visible');
+                    });
+                }
+                scrollRevealObserver.observe(el);
+            });
+        }
+
+        /* =========================================================
+           3D-ПИРАМИДА: ПЛАВНОЕ ВРАЩЕНИЕ ОТ СКРОЛЛА + ИНЕРЦИЯ
+           ========================================================= */
+        function initPyramidScrollController() {
+            const pyramidEl = document.getElementById('pyramid-3d');
+            const angleLabel = document.getElementById('pyramid-angle-label');
+            if (!pyramidEl) return;
+
+            let currentRotY = 24;
+            let targetRotY = 24;
+            let currentRotX = -14;
+            let targetRotX = -14;
+            let currentScale = 1;
+            let targetScale = 1;
+            let lastScrollY = window.scrollY || window.pageYOffset || 0;
+            let scrollImpulse = 0;
+
+            window.addEventListener('scroll', () => {
+                const scrollY = window.scrollY || window.pageYOffset || 0;
+                const delta = scrollY - lastScrollY;
+                lastScrollY = scrollY;
+
+                // Вращение пропорционально положению скролла + инерционный импульс от скорости
+                targetRotY = 24 + scrollY * 0.42;
+                targetRotX = -14 + Math.sin(scrollY * 0.008) * 11;
+                scrollImpulse = Math.max(-18, Math.min(18, scrollImpulse + delta * 0.08));
+                targetScale = 1 + Math.min(0.08, Math.abs(delta) * 0.0012);
+            }, { passive: true });
+
+            let lastTime = performance.now();
+
+            function tick(now) {
+                const dt = Math.min(0.05, (now - lastTime) / 1000);
+                lastTime = now;
+
+                // Мягкое фоновое дыхание/вращение, когда пользователь не скроллит
+                targetRotY += dt * 11;
+                scrollImpulse *= 0.91;
+                targetScale += (1 - targetScale) * 0.1;
+
+                // Плавная инерция (lerp)
+                currentRotY += (targetRotY + scrollImpulse - currentRotY) * 0.11;
+                currentRotX += (targetRotX - currentRotX) * 0.11;
+                currentScale += (targetScale - currentScale) * 0.14;
+
+                pyramidEl.style.transform = `scale3d(${currentScale.toFixed(3)}, ${currentScale.toFixed(3)}, ${currentScale.toFixed(3)}) rotateX(${currentRotX.toFixed(2)}deg) rotateY(${currentRotY.toFixed(2)}deg)`;
+
+                if (angleLabel) {
+                    const normalizedDeg = ((Math.round(currentRotY) % 360) + 360) % 360;
+                    angleLabel.textContent = `${normalizedDeg}°`;
+                }
+
+                requestAnimationFrame(tick);
+            }
+
+            requestAnimationFrame(tick);
+        }
+
+        function refreshUI(container) {
+            if (container) renderMathIn(container);
+            lucide.createIcons();
+            updateGlobalCounters();
+            if (container) initScrollReveal(container);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('translate-y-16', 'opacity-0');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-16', 'opacity-0');
+            }, 2200);
+        }
+
+        function toggleMobileSidebar(open) {
+            const sb = document.getElementById('left-sidebar');
+            const bd = document.getElementById('sidebar-backdrop');
+            if (open) {
+                sb.classList.remove('-translate-x-full');
+                bd.classList.remove('hidden');
+            } else {
+                sb.classList.add('-translate-x-full');
+                bd.classList.add('hidden');
+            }
+        }
+
+        function navigateTo(pageName) {
+            appState.page = pageName;
+            appState.searchQuery = '';
+            toggleMobileSidebar(false);
+            updateActiveNav();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderPage();
+        }
+
+        const PAGE_TITLES = {
+            overview: 'Обзор',
+            algebra: 'Алгебра',
+            geometry: 'Геометрия',
+            tasks: 'Задания',
+            cards: 'Карточки',
+            progress: 'Прогресс'
+        };
+
+        function updateActiveNav() {
+            document.getElementById('breadcrumb-current').textContent = PAGE_TITLES[appState.page] || 'Обзор';
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                btn.className = 'nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-main)] hover:bg-white/[0.04] transition-all';
+            });
+            const activeBtn = document.getElementById(`nav-${appState.page}`);
+            if (activeBtn) {
+                activeBtn.className = 'nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-semibold bg-[#222733] text-[var(--ink-main)] border border-[#2E3545] shadow-[0_1px_4px_rgba(0,0,0,0.2)] transition-all';
+            }
+        }
+
+        function renderMathIn(container) {
+            if (window.renderMathInElement) {
+                renderMathInElement(container, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function renderPage() {
+            if (examTimerId) {
+                clearInterval(examTimerId);
+                examTimerId = null;
+            }
+
+            const container = document.getElementById('app-content');
+            container.innerHTML = '';
+
+            const wrapper = document.createElement('div');
+
+            switch (appState.page) {
+                case 'overview':
+                    wrapper.innerHTML = buildOverviewHTML();
+                    break;
+                case 'algebra':
+                    wrapper.innerHTML = buildDisciplineHubHTML('algebra');
+                    break;
+                case 'geometry':
+                    wrapper.innerHTML = buildDisciplineHubHTML('geometry');
+                    break;
+                case 'cards':
+                    wrapper.innerHTML = buildCardsPageHTML();
+                    break;
+                case 'tasks':
+                    wrapper.innerHTML = buildTasksPageHTML();
+                    break;
+                case 'progress':
+                    wrapper.innerHTML = buildProgressPageHTML();
+                    break;
+                default:
+                    wrapper.innerHTML = buildOverviewHTML();
+            }
+
+            container.appendChild(wrapper);
+            refreshUI(container);
+
+            if (appState.page === 'overview') {
+                bindHeroParallax();
+            }
+            if (appState.page === 'tasks' && examSession && !examSession.finishedAt) {
+                examTimerId = setInterval(() => {
+                    const el = document.getElementById('exam-timer-val');
+                    if (el && examSession) {
+                        el.textContent = formatDuration(Math.floor((Date.now() - examSession.startedAt) / 1000));
+                    }
+                }, 1000);
+            }
+        }
+
+        function bindHeroParallax() {
+            const area = document.getElementById('hero-parallax-area');
+            if (!area) return;
+            const cardA = area.querySelector('.float-card-a');
+            const cardB = area.querySelector('.float-card-b');
+            const cardC = area.querySelector('.float-card-c');
+
+            area.addEventListener('mousemove', (e) => {
+                const rect = area.getBoundingClientRect();
+                const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+                const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+                if (cardA) {
+                    cardA.style.setProperty('--px', `${(-nx * 9).toFixed(1)}px`);
+                    cardA.style.setProperty('--py', `${(-ny * 7).toFixed(1)}px`);
+                }
+                if (cardB) {
+                    cardB.style.setProperty('--px', `${(nx * 11).toFixed(1)}px`);
+                    cardB.style.setProperty('--py', `${(-ny * 8).toFixed(1)}px`);
+                }
+                if (cardC) {
+                    cardC.style.setProperty('--px', `${(-nx * 7).toFixed(1)}px`);
+                    cardC.style.setProperty('--py', `${(ny * 8).toFixed(1)}px`);
+                }
+            });
+
+            area.addEventListener('mouseleave', () => {
+                [cardA, cardB, cardC].forEach(c => {
+                    if (c) {
+                        c.style.setProperty('--px', '0px');
+                        c.style.setProperty('--py', '0px');
+                    }
+                });
+            });
+        }
+
+        function buildOverviewHTML() {
+            const totalCards = getTotalCardsCount();
+            const totalTasks = getTotalTasksCount();
+            const learnedCount = appState.learnedCards.length;
+            const solvedCount = appState.solvedTasks.length;
+            const xp = getXP();
+            const taskPct = totalTasks ? Math.round((solvedCount / totalTasks) * 100) : 0;
+            const cardPct = totalCards ? Math.round((learnedCount / totalCards) * 100) : 0;
+
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center pt-2 pb-10">
+                    <!-- Left Hero Column -->
+                    <div class="lg:col-span-7 space-y-5 scroll-reveal" style="--reveal-delay: 0ms">
+                        <div class="reveal-text flex items-center gap-2.5 text-[11px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)]">
+                            <span class="w-4 h-[1px] bg-[var(--ink-muted)]/60"></span>
+                            <span>ТРЕНЕР ПО МАТЕМАТИКЕ</span>
+                        </div>
+
+                        <h1 class="reveal-text font-editorial text-[52px] sm:text-[68px] lg:text-[74px] font-medium leading-[1.0] tracking-[-0.02em] text-[var(--ink-main)]">
+                            Математика,<br>
+                            <span class="italic-underline">повторение</span><br>
+                            для чётеньких математиков.
+                        </h1>
+
+                        <p class="reveal-text text-[15px] sm:text-[16px] text-[var(--ink-muted)] max-w-xl leading-relaxed">
+                            Карточки формул, задачи с пошаговым разбором и короткие курсы. Забыли формулу — откройте тему и получите алгоритм решения и шпаргалку.
+                        </p>
+
+                        <div class="reveal-text flex flex-wrap items-center gap-3 pt-1">
+                            <button onclick="navigateTo('tasks')" class="px-6 py-3.5 rounded-full bg-white text-[#181A1F] text-sm font-semibold hover:opacity-90 transition-all inline-flex items-center gap-2.5 shadow-sm">
+                                <span>Начать тренировку</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="navigateTo('cards')" class="px-6 py-3.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-main)] text-sm font-semibold hover:border-white/25 transition-all">
+                                Повторить формулы
+                            </button>
+                        </div>
+
+                        <p class="reveal-text text-xs text-[var(--ink-muted)] pt-1">
+                            <strong class="text-[var(--ink-main)] font-semibold">Строго по разделам:</strong> в алгебре — 15 тем, в геометрии — «Окружность и круг». Клавиши <span class="font-mono">1–6</span> переключают разделы.
+                        </p>
+                    </div>
+
+                    <!-- Right Floating Formula Showcase with Parallax -->
+                    <div id="hero-parallax-area" class="lg:col-span-5 relative min-h-[340px] sm:min-h-[380px] flex items-center justify-center scroll-reveal" style="--reveal-delay: 80ms">
+                        <div class="w-64 h-64 sm:w-72 sm:h-72 rounded-full border border-[#2A2F3B] flex items-center justify-center relative">
+                            <div class="w-44 h-44 sm:w-48 sm:h-48 rounded-full border border-[#2A2F3B]/80"></div>
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#F97316] absolute top-6 right-10"></span>
+                        </div>
+
+                        <div onclick="openCourseModal('alg-fsu')" class="float-card-a cursor-pointer editorial-card rounded-2xl px-5 py-4 w-56 sm:w-64 absolute top-2 left-2 sm:left-4 z-10 border-l-[3px] border-l-[#2563EB]">
+                            <div class="text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)]">КВАДРАТ СУММЫ · ФСУ</div>
+                            <div class="font-editorial text-xl sm:text-2xl font-semibold text-[var(--ink-main)] mt-1">
+                                $(a+b)^2 = a^2 + 2ab + b^2$
+                            </div>
+                        </div>
+
+                        <div onclick="openCourseModal('geo-circle')" class="float-card-b cursor-pointer editorial-card rounded-2xl px-5 py-4 w-52 sm:w-56 absolute top-36 right-1 sm:right-2 z-20 border-l-[3px] border-l-[#F97316]">
+                            <div class="text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)]">ПЛОЩАДЬ КРУГА</div>
+                            <div class="font-editorial text-2xl font-semibold text-[var(--ink-main)] mt-1">
+                                $S = \\pi R^2$
+                            </div>
+                        </div>
+
+                        <div onclick="openCourseModal('alg-reduction')" class="float-card-c cursor-pointer editorial-card rounded-2xl px-5 py-3.5 w-60 sm:w-68 absolute bottom-6 left-2 sm:left-6 z-10 border-l-[3px] border-l-[#D97706]">
+                            <div class="text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)]">ФОРМУЛЫ ПРИВЕДЕНИЯ</div>
+                            <div class="font-editorial text-xl font-semibold text-[var(--ink-main)] mt-1">
+                                $\\sin\\left(\\frac{\\pi}{2} - \\alpha\\right) = \\cos\\alpha$
+                            </div>
+                        </div>
+
+                        <div class="px-4 py-2 rounded-full bg-white text-[#181A1F] text-[10.5px] font-bold tracking-[0.12em] uppercase shadow-md absolute bottom-2 right-2 z-30">
+                            ${TOPICS.length} ТЕМ · ${totalCards} КАРТОЧЕК
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom 4-Column KPI Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-2">
+                    <div class="scroll-reveal editorial-card rounded-2xl p-5 flex items-start justify-between" style="--reveal-delay: 0ms">
+                        <div class="reveal-text">
+                            <div class="text-[10.5px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)]">СЕРИЯ ЗАНЯТИЙ</div>
+                            <div class="mt-2 flex items-baseline gap-1.5">
+                                <span class="font-editorial text-4xl font-semibold text-[var(--ink-main)]">${appState.streak}</span>
+                                <span class="text-xs text-[var(--ink-muted)]">день</span>
+                            </div>
+                            <div class="text-xs text-[var(--ink-muted)] mt-1.5">Не прерывайте серию занятий</div>
+                        </div>
+                        <div class="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center text-[#F97316]">
+                            <i data-lucide="flame" class="w-4 h-4 fill-[#F97316]/25"></i>
+                        </div>
+                    </div>
+
+                    <div class="scroll-reveal editorial-card rounded-2xl p-5 flex items-start justify-between" style="--reveal-delay: 50ms">
+                        <div class="reveal-text">
+                            <div class="text-[10.5px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)]">РЕШЕНО ЗАДАЧ</div>
+                            <div class="mt-2 flex items-baseline gap-1.5">
+                                <span class="font-editorial text-4xl font-semibold text-[var(--ink-main)]">${solvedCount}</span>
+                                <span class="text-xs text-[var(--ink-muted)]">из ${totalTasks}</span>
+                            </div>
+                            <div class="text-xs text-[var(--ink-muted)] mt-1.5">${taskPct}% всей практики</div>
+                        </div>
+                        <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-[var(--ink-muted)]">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+
+                    <div class="scroll-reveal editorial-card rounded-2xl p-5 flex items-start justify-between" style="--reveal-delay: 100ms">
+                        <div class="reveal-text">
+                            <div class="text-[10.5px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)]">ФОРМУЛ ВЫУЧЕНО</div>
+                            <div class="mt-2 flex items-baseline gap-1.5">
+                                <span class="font-editorial text-4xl font-semibold text-[var(--ink-main)]">${learnedCount}</span>
+                                <span class="text-xs text-[var(--ink-muted)]">из ${totalCards}</span>
+                            </div>
+                            <div class="text-xs text-[var(--ink-muted)] mt-1.5">${cardPct}% карточек</div>
+                        </div>
+                        <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-[var(--ink-muted)]">
+                            <i data-lucide="layers" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+
+                    <div class="scroll-reveal editorial-card rounded-2xl p-5 flex items-start justify-between" style="--reveal-delay: 150ms">
+                        <div class="reveal-text">
+                            <div class="text-[10.5px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)]">ОПЫТ</div>
+                            <div class="mt-2 flex items-baseline gap-1.5">
+                                <span class="font-editorial text-4xl font-semibold text-[var(--ink-main)]">${xp}</span>
+                                <span class="text-xs font-bold text-[var(--ink-muted)]">XP</span>
+                            </div>
+                            <div class="text-xs text-[var(--ink-muted)] mt-1.5">+10 за задачу, +5 за формулу</div>
+                        </div>
+                        <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center font-editorial text-lg font-semibold text-[var(--ink-muted)]">
+                            Σ
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildDisciplineHubHTML(section) {
+            const isAlgebra = section === 'algebra';
+            const q = appState.searchQuery.trim().toLowerCase();
+            const allSectionTopics = TOPICS.filter(t => t.section === section);
+            const sectionTopics = q
+                ? allSectionTopics.filter(t =>
+                    t.title.toLowerCase().includes(q) ||
+                    t.subtitle.toLowerCase().includes(q) ||
+                    t.cards.some(c => c.formula.toLowerCase().includes(q) || c.title.toLowerCase().includes(q))
+                )
+                : allSectionTopics;
+
+            const badgeText = isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ';
+            const dotColor = isAlgebra ? 'bg-[#2563EB]' : 'bg-[#F97316]';
+            const titleText = isAlgebra ? 'Алгебра' : 'Геометрия';
+            const descText = isAlgebra
+                ? '15 тем алгебры: тригонометрия, степени и корни, иррациональные уравнения, производные, функции и сдвиги, неравенства, системы и ФСУ.'
+                : 'Раздел «Окружность и круг»: длина окружности, площадь круга и сектора, уравнение окружности, углы, касательные и хорды.';
+
+            const cardsHTML = sectionTopics.length
+                ? sectionTopics.map((topic, idx) => {
+                    const topicTasks = TASKS.filter(t => t.topicId === topic.id);
+                    const solvedInTopic = topicTasks.filter(t => appState.solvedTasks.includes(t.id)).length;
+                    const learnedInTopic = topic.cards.filter(c => appState.learnedCards.includes(c.id)).length;
+                    const colStagger = (idx % 3) * 55;
+
+                    return `
+                        <div class="scroll-reveal editorial-card rounded-2xl p-5 flex flex-col justify-between" style="--reveal-delay: ${colStagger}ms">
+                            <div class="reveal-text">
+                                <div class="flex items-center justify-between gap-2 mb-2.5">
+                                    <span class="inline-flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.1em] uppercase text-[var(--ink-muted)]">
+                                        <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+                                        Тема ${topic.order}
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-[var(--ink-muted)]">
+                                        Формул: ${learnedInTopic}/${topic.cards.length} · Задач: ${solvedInTopic}/${topicTasks.length}
+                                    </span>
+                                </div>
+
+                                <h3 class="font-editorial text-2xl sm:text-[26px] font-semibold text-[var(--ink-main)] leading-snug">
+                                    ${topic.title}
+                                </h3>
+                                <p class="text-xs sm:text-sm text-[var(--ink-muted)] mt-1.5 leading-relaxed">
+                                    ${topic.subtitle}
+                                </p>
+                            </div>
+
+                            <div class="reveal-text mt-5 pt-3.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+                                <button onclick="openCourseModal('${topic.id}')" class="text-xs font-bold text-blue-400 hover:underline inline-flex items-center gap-1">
+                                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                                    <span>Курс и шпаргалка</span>
+                                </button>
+
+                                <div class="flex items-center gap-2">
+                                    <button onclick="goToCardsForTopic('${section}', '${topic.id}')" class="px-3 py-1.5 rounded-full border border-[var(--border-hairline)] text-xs font-semibold text-[var(--ink-main)] hover:bg-white/5 transition-colors">
+                                        Карточки
+                                    </button>
+                                    <button onclick="goToTasksForTopic('${section}', '${topic.id}')" class="px-3.5 py-1.5 rounded-full bg-white text-[#181A1F] text-xs font-semibold hover:opacity-90 transition-opacity">
+                                        Задачи
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : `<div class="scroll-reveal col-span-full editorial-card rounded-2xl p-8 text-center text-sm text-[var(--ink-muted)]">По запросу ничего не найдено.</div>`;
+
+            return `
+                <div class="space-y-6">
+                    <div class="scroll-reveal flex flex-col md:flex-row md:items-end justify-between gap-4">
+                        <div class="reveal-text">
+                            <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)] mb-1.5">
+                                — ${badgeText}
+                            </div>
+                            <h1 class="font-editorial text-5xl sm:text-6xl font-medium text-[var(--ink-main)] leading-none">
+                                ${titleText}
+                            </h1>
+                            <p class="text-sm text-[var(--ink-muted)] mt-3 max-w-2xl leading-relaxed">
+                                ${descText}
+                            </p>
+                        </div>
+
+                        <div class="w-full md:w-72">
+                            <input type="search" value="${appState.searchQuery.replace(/"/g, '&quot;')}" oninput="updateSearchQuery(this.value)" placeholder="Поиск по темам и формулам..." class="w-full px-4 py-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs sm:text-sm text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        ${cardsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateSearchQuery(val) {
+            appState.searchQuery = val;
+            renderPage();
+            const input = document.querySelector('input[type="search"]');
+            if (input) {
+                input.focus();
+                input.setSelectionRange(val.length, val.length);
+            }
+        }
+
+        function goToCardsForTopic(section, topicId) {
+            appState.cardsSection = section;
+            appState.cardsTopic = topicId;
+            navigateTo('cards');
+        }
+
+        function goToTasksForTopic(section, topicId) {
+            appState.tasksSection = section;
+            appState.tasksTopic = topicId;
+            appState.onlyFailedTasks = false;
+            examSession = null;
+            navigateTo('tasks');
+        }
+
+        function buildCardsPageHTML() {
+            const sec = appState.cardsSection;
+            const isAlgebra = sec === 'algebra';
+            const sectionTopics = TOPICS.filter(t => t.section === sec);
+
+            if (appState.cardsTopic !== 'all' && !sectionTopics.some(t => t.id === appState.cardsTopic)) {
+                appState.cardsTopic = 'all';
+            }
+
+            const visibleTopics = appState.cardsTopic === 'all'
+                ? sectionTopics
+                : sectionTopics.filter(t => t.id === appState.cardsTopic);
+
+            const cardsList = [];
+            visibleTopics.forEach(topic => {
+                topic.cards.forEach(card => {
+                    if (appState.onlyUnlearnedCards && appState.learnedCards.includes(card.id)) return;
+                    cardsList.push({ card, topic });
+                });
+            });
+
+            const totalAllCards = getTotalCardsCount();
+            const learnedAllCount = appState.learnedCards.length;
+            const learnedInSec = sectionTopics.reduce((sum, t) => sum + t.cards.filter(c => appState.learnedCards.includes(c.id)).length, 0);
+            const totalInSec = sectionTopics.reduce((sum, t) => sum + t.cards.length, 0);
+            const remainingInSec = Math.max(0, totalInSec - learnedInSec);
+            const secPct = totalInSec ? Math.round((learnedInSec / totalInSec) * 100) : 0;
+
+            const filterChipsHTML = `
+                <button onclick="setCardsTopic('all')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${appState.cardsTopic === 'all' ? 'bg-white text-[#181A1F]' : 'bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
+                    Все темы
+                </button>
+                ${sectionTopics.map(t => {
+                    const active = appState.cardsTopic === t.id;
+                    const shortLabel = t.title.split(':')[0].split('(')[0].trim();
+                    return `
+                        <button onclick="setCardsTopic('${t.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${active ? 'bg-white text-[#181A1F]' : 'bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
+                            ${shortLabel} <span class="opacity-60 ml-0.5">${t.cards.length}</span>
+                        </button>
+                    `;
+                }).join('')}
+            `;
+
+            const gridCardsHTML = cardsList.length
+                ? cardsList.map(({ card, topic }, index) => {
+                    const isFlipped = appState.flipped.includes(card.id);
+                    const isLearned = appState.learnedCards.includes(card.id);
+                    const dotColor = isAlgebra ? 'bg-[#2563EB]' : 'bg-[#F97316]';
+                    const cardBorder = isLearned ? 'border-emerald-500/60' : 'border-[#2A2F3B]';
+                    const colStagger = (index % 3) * 50;
+
+                    return `
+                        <div id="flip-wrap-${card.id}" class="scroll-reveal flip-perspective h-64 flip-card ${isFlipped ? 'is-flipped' : ''}" style="--reveal-delay: ${colStagger}ms">
+                            <div class="flip-inner">
+                                <div onclick="flipCard('${card.id}')" class="flip-face cursor-pointer bg-gradient-to-br from-[#1E232E] via-[#1C2029] to-[#241E1A] border ${cardBorder} p-5 flex flex-col justify-between transition-shadow hover:shadow-md">
+                                    <div class="flex items-center justify-between gap-2">
+                                        ${isLearned
+                                            ? `<span class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ВЫУЧЕНО</span>`
+                                            : `<span class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)]"><span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>ТЕМА · ${isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ'}</span>`
+                                        }
+                                    </div>
+
+                                    <div class="reveal-text my-auto py-1">
+                                        <h3 class="font-editorial text-[26px] leading-[1.08] font-semibold text-[var(--ink-main)]">
+                                            ${card.title}
+                                        </h3>
+                                        <p class="text-xs text-[var(--ink-muted)] mt-2">
+                                            ${card.sub}
+                                        </p>
+                                    </div>
+
+                                    <div class="text-[11px] text-[var(--ink-muted)]/85 flex items-center justify-between pt-2 border-t border-[var(--border-hairline)]/70">
+                                        <span>Нажмите, чтобы открыть формулу</span>
+                                        <i data-lucide="rotate-cw" class="w-3.5 h-3.5 opacity-70"></i>
+                                    </div>
+                                </div>
+
+                                <div class="flip-face flip-back bg-[#10131A] text-white border border-white/10 p-5 flex flex-col justify-between shadow-lg">
+                                    <div onclick="flipCard('${card.id}')" class="cursor-pointer flex items-center justify-between text-[11px] text-white/60 pb-2 border-b border-white/10">
+                                        <span class="truncate font-medium text-amber-300">${topic.title}</span>
+                                        <span class="shrink-0 inline-flex items-center gap-1 hover:text-white">
+                                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Скрыть
+                                        </span>
+                                    </div>
+
+                                    <div class="card-formula-box my-auto py-2 text-center text-sm overflow-x-auto text-white">
+                                        ${card.formula}
+                                    </div>
+
+                                    <div class="pt-2.5 border-t border-white/10 flex items-center gap-2">
+                                        <button onclick="event.stopPropagation(); openCourseModal('${topic.id}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#181A1F] text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5">
+                                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                            <span>Повторить тему</span>
+                                        </button>
+                                        <button onclick="event.stopPropagation(); markCardLearned('${card.id}')" class="py-2 px-3 rounded-xl ${isLearned ? 'bg-emerald-600 text-white' : 'bg-white/10 hover:bg-white/20 text-white'} text-xs font-bold transition-colors">
+                                            ${isLearned ? '✓' : 'Помню'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : `<div class="scroll-reveal col-span-full py-10 text-center text-sm text-[var(--ink-muted)]">Все карточки в этом фильтре уже выучены.</div>`;
+
+            return `
+                <div class="space-y-6">
+                    <div class="scroll-reveal flex flex-col md:flex-row md:items-start justify-between gap-4">
+                        <div class="reveal-text">
+                            <div class="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)] mb-1.5">
+                                <span class="w-4 h-[1px] bg-[var(--ink-muted)]/60"></span>
+                                <span>ПОВТОРЕНИЕ · ${learnedAllCount} ИЗ ${totalAllCards}</span>
+                            </div>
+                            <h1 class="font-editorial text-5xl sm:text-6xl font-medium text-[var(--ink-main)] leading-none">
+                                Карточки формул
+                            </h1>
+                            <p class="text-sm text-[var(--ink-muted)] mt-3 max-w-2xl leading-relaxed">
+                                Нажмите на карточку, чтобы увидеть формулу. Если нужно освежить правило — нажмите «Повторить тему».
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="toggleOnlyUnlearned()" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-all ${appState.onlyUnlearnedCards ? 'bg-white text-[#181A1F] border-transparent' : 'bg-[var(--bg-card)] border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
+                                Только невыученные
+                            </button>
+                            <button onclick="resetFlippedCards()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)] transition-all">
+                                Скрыть все
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="scroll-reveal inline-flex p-1 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)]">
+                        <button onclick="setCardsSection('algebra')" class="px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition-all ${isAlgebra ? 'bg-[#252A36] text-[var(--ink-main)] font-bold' : 'text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#2563EB]"></span>
+                            <span>Алгебра</span>
+                        </button>
+                        <button onclick="setCardsSection('geometry')" class="px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition-all ${!isAlgebra ? 'bg-[#252A36] text-[var(--ink-main)] font-bold' : 'text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F97316]"></span>
+                            <span>Геометрия</span>
+                        </button>
+                    </div>
+
+                    <div class="scroll-reveal flex flex-wrap items-center gap-2">
+                        ${filterChipsHTML}
+                    </div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                        <div class="xl:col-span-9 editorial-card rounded-3xl p-5 sm:p-6">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                                <div class="text-[10.5px] font-bold tracking-[0.13em] uppercase text-[var(--ink-muted)]">
+                                    КАРТОЧКИ · ${isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ'}
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs text-[var(--ink-muted)]">выучено ${learnedInSec} из ${totalInSec}</span>
+                                    <div class="w-24 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                        <div class="h-full bg-white rounded-full transition-all duration-500" style="width: ${secPct}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                ${gridCardsHTML}
+                            </div>
+                        </div>
+
+                        <div class="xl:col-span-3 space-y-4">
+                            <div class="scroll-reveal editorial-card rounded-2xl grid grid-cols-2 divide-x divide-[var(--border-hairline)] overflow-hidden">
+                                <div class="reveal-text p-4">
+                                    <div class="font-editorial text-3xl font-semibold text-[var(--ink-main)]">${learnedInSec}</div>
+                                    <div class="text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)] mt-1">ВЫУЧЕНО</div>
+                                </div>
+                                <div class="reveal-text p-4">
+                                    <div class="font-editorial text-3xl font-semibold text-[var(--ink-main)]">${remainingInSec}</div>
+                                    <div class="text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)] mt-1">ОСТАЛОСЬ</div>
+                                </div>
+                            </div>
+
+                            <div class="scroll-reveal editorial-card rounded-2xl p-5 space-y-3.5" style="--reveal-delay: 60ms">
+                                <div class="reveal-text text-[10.5px] font-bold tracking-[0.13em] uppercase text-[var(--ink-muted)]">
+                                    ПОРЯДОК РАБОТЫ
+                                </div>
+                                <div class="reveal-text text-xs text-[var(--ink-muted)] leading-relaxed">
+                                    1. Попробуйте вспомнить формулу до переворота карточки.
+                                </div>
+                                <div class="reveal-text text-xs text-[var(--ink-muted)] leading-relaxed pt-2.5 border-t border-[var(--border-hairline)]">
+                                    2. Если забыли — откройте мини-курс темы и разберите пример.
+                                </div>
+                                <div class="reveal-text text-xs text-[var(--ink-muted)] leading-relaxed pt-2.5 border-t border-[var(--border-hairline)]">
+                                    3. Отмечайте выученные карточки кнопкой «Помню».
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setCardsSection(sec) {
+            appState.cardsSection = sec;
+            appState.cardsTopic = 'all';
+            saveState();
+            renderPage();
+        }
+
+        function setCardsTopic(topicId) {
+            appState.cardsTopic = topicId;
+            saveState();
+            renderPage();
+        }
+
+        function toggleOnlyUnlearned() {
+            appState.onlyUnlearnedCards = !appState.onlyUnlearnedCards;
+            saveState();
+            renderPage();
+        }
+
+        function resetFlippedCards() {
+            appState.flipped = [];
+            saveState();
+            renderPage();
+            showToast('Все карточки скрыты');
+        }
+
+        function flipCard(cardId) {
+            const idx = appState.flipped.indexOf(cardId);
+            if (idx === -1) appState.flipped.push(cardId);
+            else appState.flipped.splice(idx, 1);
+
+            const el = document.getElementById(`flip-wrap-${cardId}`);
+            if (el) el.classList.toggle('is-flipped');
+            saveState();
+        }
+
+        function markCardLearned(cardId) {
+            if (!appState.learnedCards.includes(cardId)) {
+                appState.learnedCards.push(cardId);
+                saveState();
+                updateGlobalCounters(true);
+                showToast('Формула отмечена как выученная (+5 XP)');
+            } else {
+                appState.learnedCards = appState.learnedCards.filter(id => id !== cardId);
+                saveState();
+                showToast('Отметка «Выучено» снята');
+            }
+            renderPage();
+        }
+
+        function formatDuration(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function startMiniExam() {
+            const pool = TASKS.filter(t => t.section === appState.tasksSection);
+            if (!pool.length) return;
+            const shuffled = [...pool].sort(() => Math.random() - 0.5);
+            const count = Math.min(10, shuffled.length);
+            examSession = {
+                section: appState.tasksSection,
+                ids: shuffled.slice(0, count).map(t => t.id),
+                index: 0,
+                correctCount: 0,
+                startedAt: Date.now(),
+                finishedAt: null
+            };
+            appState.onlyFailedTasks = false;
+            renderPage();
+        }
+
+        function exitMiniExam() {
+            examSession = null;
+            renderPage();
+        }
+
+        function buildMiniExamHTML() {
+            const total = examSession.ids.length;
+            if (examSession.finishedAt) {
+                const elapsed = Math.max(1, Math.round((examSession.finishedAt - examSession.startedAt) / 1000));
+                const acc = Math.round((examSession.correctCount / total) * 100);
+                return `
+                    <div class="scroll-reveal editorial-card rounded-3xl p-6 sm:p-8 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <span class="text-[11px] font-bold uppercase tracking-[0.12em] px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400">
+                                МИНИ-ЭКЗАМЕН ЗАВЕРШЁН
+                            </span>
+                            <span class="font-mono text-xs text-[var(--ink-muted)]">Время: ${formatDuration(elapsed)}</span>
+                        </div>
+
+                        <h2 class="reveal-text font-editorial text-4xl sm:text-5xl font-semibold text-[var(--ink-main)]">
+                            Результат: ${examSession.correctCount} из ${total} (${acc}%)
+                        </h2>
+
+                        <p class="reveal-text text-sm text-[var(--ink-muted)] max-w-xl">
+                            Все задачи, где допущены ошибки, добавлены в список «Над ошибками» — их можно проработать отдельно.
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <button onclick="startMiniExam()" class="px-5 py-2.5 rounded-full bg-white text-[#181A1F] text-xs font-bold hover:opacity-90 transition-opacity">
+                                Ещё вариант
+                            </button>
+                            ${appState.failedTasks.length ? `
+                                <button onclick="openFailedTasksView()" class="px-5 py-2.5 rounded-full border border-rose-400/50 text-rose-300 text-xs font-bold hover:bg-rose-500/10 transition-colors">
+                                    Над ошибками (${appState.failedTasks.length})
+                                </button>
+                            ` : ''}
+                            <button onclick="exitMiniExam()" class="px-5 py-2.5 rounded-full border border-[var(--border-hairline)] text-xs font-semibold text-[var(--ink-main)]">
+                                Вернуться к списку задач
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const currentId = examSession.ids[examSession.index];
+            const task = TASKS.find(t => t.id === currentId);
+            const topic = TOPICS.find(t => t.id === task.topicId);
+            const elapsed = Math.floor((Date.now() - examSession.startedAt) / 1000);
+
+            const controlsHTML = task.type === 'choice'
+                ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+                    ${task.options.map((opt, optIdx) => `
+                        <button onclick="submitExamAnswer('${task.id}', ${optIdx})" class="text-left px-4 py-3 rounded-xl border border-[var(--border-hairline)] bg-[#161920] hover:border-blue-400 text-xs sm:text-sm font-medium text-[var(--ink-main)] transition-all">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>`
+                : `<div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 max-w-md">
+                    <input id="exam-ans-${task.id}" type="text" onkeydown="if(event.key==='Enter') submitExamInput('${task.id}')" placeholder="${task.placeholder || 'Ответ...'}" class="font-mono flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[#161920] text-sm text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
+                    <button onclick="submitExamInput('${task.id}')" class="px-5 py-2.5 rounded-xl bg-white text-[#181A1F] text-xs font-bold hover:opacity-90 transition-opacity">
+                        Ответить
+                    </button>
+                </div>`;
+
+            return `
+                <div class="space-y-4">
+                    <div class="scroll-reveal editorial-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 rounded-full bg-blue-500/15 text-blue-400 text-[11px] font-bold uppercase tracking-wider">
+                                Мини-экзамен · Вопрос ${examSession.index + 1} из ${total}
+                            </span>
+                            <span class="text-xs font-mono text-[var(--ink-muted)]">
+                                ⏱ <span id="exam-timer-val">${formatDuration(elapsed)}</span>
+                            </span>
+                        </div>
+                        <button onclick="exitMiniExam()" class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink-main)]">
+                            Выйти из экзамена
+                        </button>
+                    </div>
+
+                    <div class="scroll-reveal editorial-card rounded-2xl p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#EA580C] bg-orange-500/10 px-2.5 py-0.5 rounded-full">${task.part}</span>
+                                <span class="text-xs text-[var(--ink-muted)]">${topic ? topic.title : ''}</span>
+                            </div>
+                            <button onclick="openCourseModal('${task.topicId}')" class="text-xs font-semibold text-blue-400 hover:underline inline-flex items-center gap-1">
+                                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Шпаргалка
+                            </button>
+                        </div>
+                        <div class="reveal-text mt-4 text-sm sm:text-base font-medium text-[var(--ink-main)] leading-relaxed">
+                            ${task.question}
+                        </div>
+                        ${controlsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitExamAnswer(taskId, optIdx) {
+            const task = TASKS.find(t => t.id === taskId);
+            if (!task || !examSession) return;
+            const chosen = task.options[optIdx];
+            const ok = chosen.trim().toLowerCase() === task.correct.trim().toLowerCase();
+            advanceExam(task, ok);
+        }
+
+        function submitExamInput(taskId) {
+            const task = TASKS.find(t => t.id === taskId);
+            const inp = document.getElementById(`exam-ans-${taskId}`);
+            if (!task || !inp || !examSession) return;
+            const val = inp.value.trim();
+            if (!val) {
+                showToast('Введите ответ');
+                return;
+            }
+            const ok = isNumericAnswerMatch(val, task.correct);
+            advanceExam(task, ok);
+        }
+
+        function advanceExam(task, ok) {
+            if (ok) {
+                examSession.correctCount += 1;
+                if (!appState.solvedTasks.includes(task.id)) {
+                    appState.solvedTasks.push(task.id);
+                    updateGlobalCounters(true);
+                }
+                appState.failedTasks = appState.failedTasks.filter(id => id !== task.id);
+                showToast('Верно! +10 XP');
+            } else {
+                if (!appState.failedTasks.includes(task.id)) {
+                    appState.failedTasks.push(task.id);
+                }
+                showToast(`Ответ: ${task.correct}`);
+            }
+            saveState();
+
+            if (examSession.index + 1 < examSession.ids.length) {
+                examSession.index += 1;
+                renderPage();
+            } else {
+                examSession.finishedAt = Date.now();
+                renderPage();
+            }
+        }
+
+        function openFailedTasksView() {
+            examSession = null;
+            appState.onlyFailedTasks = true;
+            appState.tasksTopic = 'all';
+            renderPage();
+        }
+
+        function buildTasksPageHTML() {
+            const sec = appState.tasksSection;
+            const isAlgebra = sec === 'algebra';
+            const sectionTopics = TOPICS.filter(t => t.section === sec);
+
+            if (appState.tasksTopic !== 'all' && !sectionTopics.some(t => t.id === appState.tasksTopic)) {
+                appState.tasksTopic = 'all';
+            }
+
+            const q = appState.searchQuery.trim().toLowerCase();
+            const filteredTasks = TASKS.filter(task => {
+                if (appState.onlyFailedTasks) {
+                    if (!appState.failedTasks.includes(task.id)) return false;
+                } else {
+                    if (task.section !== sec) return false;
+                    if (appState.tasksTopic !== 'all' && task.topicId !== appState.tasksTopic) return false;
+                }
+                if (q) {
+                    const topic = TOPICS.find(t => t.id === task.topicId);
+                    const hay = `${task.question} ${task.explanation} ${topic ? topic.title : ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const chipsHTML = `
+                <button onclick="setTasksTopic('all')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${!appState.onlyFailedTasks && appState.tasksTopic === 'all' ? 'bg-white text-[#181A1F]' : 'bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
+                    Все темы (${TASKS.filter(t => t.section === sec).length})
+                </button>
+                ${appState.failedTasks.length ? `
+                    <button onclick="toggleOnlyFailedTasks()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${appState.onlyFailedTasks ? 'bg-rose-600 text-white' : 'bg-[var(--bg-card)] border border-rose-400/50 text-rose-300 hover:bg-rose-500/10'}">
+                        Над ошибками (${appState.failedTasks.length})
+                    </button>
+                ` : ''}
+                ${sectionTopics.map(t => {
+                    const count = TASKS.filter(tk => tk.topicId === t.id).length;
+                    const active = !appState.onlyFailedTasks && appState.tasksTopic === t.id;
+                    return `
+                        <button onclick="setTasksTopic('${t.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${active ? 'bg-white text-[#181A1F]' : 'bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-main)]'}">
+                            ${t.title.split(':')[0].split('(')[0].trim()} <span class="opacity-60">${count}</span>
+                        </button>
+                    `;
+                }).join('')}
+            `;
+
+            const bodyContentHTML = examSession
+                ? buildMiniExamHTML()
+                : (filteredTasks.length
+                    ? filteredTasks.map((task, idx) => {
+                        const topic = TOPICS.find(t => t.id === task.topicId);
+                        const isSolved = appState.solvedTasks.includes(task.id);
+                        const isFailed = appState.failedTasks.includes(task.id);
+                        const statusAccent = isSolved
+                            ? 'border-l-[3px] border-l-emerald-500'
+                            : (isFailed ? 'border-l-[3px] border-l-rose-500' : '');
+
+                        const inputOrOptions = task.type === 'choice'
+                            ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+                                ${task.options.map((opt, optIdx) => `
+                                    <button onclick="checkTaskChoice('${task.id}', ${optIdx})" class="text-left px-4 py-3 rounded-xl border border-[var(--border-hairline)] bg-[#161920] hover:border-blue-400 text-xs sm:text-sm font-medium text-[var(--ink-main)] transition-all">
+                                        ${opt}
+                                    </button>
+                                `).join('')}
+                            </div>`
+                            : `<div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 max-w-md">
+                                <input id="task-ans-${task.id}" type="text" onkeydown="if(event.key==='Enter') checkTaskInput('${task.id}')" placeholder="${task.placeholder || 'Ответ...'}" class="font-mono flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[#161920] text-sm text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
+                                <button onclick="checkTaskInput('${task.id}')" class="px-5 py-2.5 rounded-xl bg-white text-[#181A1F] text-xs font-bold hover:opacity-90 transition-opacity">
+                                    Проверить
+                                </button>
+                            </div>`;
+
+                        return `
+                            <div id="task-card-${task.id}" class="scroll-reveal editorial-card ${statusAccent} rounded-2xl p-5 sm:p-6" style="--reveal-delay: 0ms">
+                                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-white text-[#181A1F]">№${idx + 1}</span>
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#EA580C] bg-orange-500/10 px-2.5 py-0.5 rounded-full">${task.part}</span>
+                                        <span class="text-xs font-medium text-[var(--ink-muted)]">${topic ? topic.title : ''}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        ${isSolved ? `<span class="text-xs font-bold text-emerald-400">✓ Зачтено</span>` : (isFailed ? `<span class="text-xs font-bold text-rose-400">Ошибка</span>` : '')}
+                                        <button onclick="openCourseModal('${task.topicId}')" class="text-xs font-semibold text-blue-400 hover:underline inline-flex items-center gap-1">
+                                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Формула и разбор
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="reveal-text mt-4 text-sm sm:text-base font-medium text-[var(--ink-main)] leading-relaxed">
+                                    ${task.question}
+                                </div>
+
+                                <div class="reveal-text">
+                                    ${inputOrOptions}
+                                </div>
+
+                                <div id="task-fb-${task.id}" class="hidden mt-4 p-4 rounded-xl border text-xs sm:text-sm leading-relaxed"></div>
+                            </div>
+                        `;
+                    }).join('')
+                    : `<div class="scroll-reveal editorial-card rounded-2xl p-8 text-center text-sm text-[var(--ink-muted)]">Задач по выбранному фильтру не найдено.</div>`);
+
+            return `
+                <div class="space-y-6">
+                    <div class="scroll-reveal flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                        <div class="reveal-text">
+                            <div class="text-[10.5px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)] mb-1.5">
+                                — ПРАКТИКА · ${isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ'}
+                            </div>
+                            <h1 class="font-editorial text-5xl sm:text-6xl font-medium text-[var(--ink-main)] leading-none">
+                                Задания
+                            </h1>
+                            <p class="text-sm text-[var(--ink-muted)] mt-3 max-w-2xl">
+                                Проверяйте ответы и открывайте пошаговый разбор. За каждое решённое задание начисляется +10 XP.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="search" value="${appState.searchQuery.replace(/"/g, '&quot;')}" oninput="updateSearchQuery(this.value)" placeholder="Поиск по условию..." class="px-4 py-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-medium text-[var(--ink-main)] focus:outline-none focus:border-blue-400 w-48 sm:w-56">
+                            <button onclick="jumpToRandomTask()" class="px-4 py-2 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] text-xs font-bold text-[var(--ink-main)] hover:border-blue-400 transition-all inline-flex items-center gap-1.5">
+                                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                                <span>Случайная</span>
+                            </button>
+                            <button onclick="startMiniExam()" class="px-4 py-2 rounded-full bg-white text-[#181A1F] text-xs font-bold hover:opacity-90 transition-all inline-flex items-center gap-1.5">
+                                <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                                <span>Мини-экзамен</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    ${!examSession ? `
+                        <div class="scroll-reveal inline-flex p-1 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)]">
+                            <button onclick="setTasksSection('algebra')" class="px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition-all ${isAlgebra ? 'bg-[#252A36] text-[var(--ink-main)] font-bold' : 'text-[var(--ink-muted)]'}">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#2563EB]"></span>
+                                <span>Алгебра</span>
+                            </button>
+                            <button onclick="setTasksSection('geometry')" class="px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition-all ${!isAlgebra ? 'bg-[#252A36] text-[var(--ink-main)] font-bold' : 'text-[var(--ink-muted)]'}">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#F97316]"></span>
+                                <span>Геометрия</span>
+                            </button>
+                        </div>
+
+                        <div class="scroll-reveal flex flex-wrap items-center gap-2">
+                            ${chipsHTML}
+                        </div>
+                    ` : ''}
+
+                    <div class="space-y-4">
+                        ${bodyContentHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function parseNumericOrFraction(str) {
+            const cleaned = str.replace(/\s+/g, '').replace(/−/g, '-').replace(',', '.').toLowerCase();
+            const fracMatch = cleaned.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/);
+            if (fracMatch) {
+                const denom = Number(fracMatch[2]);
+                if (!denom) return null;
+                return Number(fracMatch[1]) / denom;
+            }
+            if (/^[+-]?\d+(?:\.\d+)?$/.test(cleaned)) {
+                return Number(cleaned);
+            }
+            return null;
+        }
+
+        function isNumericAnswerMatch(userStr, expectedStr) {
+            const normUser = userStr.replace(/\s+/g, '').replace(/−/g, '-').replace(',', '.').toLowerCase();
+            const normExp = expectedStr.replace(/\s+/g, '').replace(/−/g, '-').replace(',', '.').toLowerCase();
+            if (normUser === normExp) return true;
+            const uNum = parseNumericOrFraction(normUser);
+            const eNum = parseNumericOrFraction(normExp);
+            if (uNum !== null && eNum !== null) {
+                return Math.abs(uNum - eNum) < 1e-6;
+            }
+            return false;
+        }
+
+        function jumpToRandomTask() {
+            examSession = null;
+            appState.onlyFailedTasks = false;
+            const pool = TASKS.filter(t => t.section === appState.tasksSection);
+            if (!pool.length) return;
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            appState.tasksTopic = pick.topicId;
+            renderPage();
+            const card = document.getElementById(`task-card-${pick.id}`);
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function setTasksSection(sec) {
+            examSession = null;
+            appState.onlyFailedTasks = false;
+            appState.tasksSection = sec;
+            appState.tasksTopic = 'all';
+            saveState();
+            renderPage();
+        }
+
+        function setTasksTopic(topicId) {
+            examSession = null;
+            appState.onlyFailedTasks = false;
+            appState.tasksTopic = topicId;
+            saveState();
+            renderPage();
+        }
+
+        function toggleOnlyFailedTasks() {
+            examSession = null;
+            appState.onlyFailedTasks = !appState.onlyFailedTasks;
+            saveState();
+            renderPage();
+        }
+
+        function checkTaskChoice(taskId, optIdx) {
+            const task = TASKS.find(t => t.id === taskId);
+            if (!task || !task.options || task.options[optIdx] === undefined) return;
+            const chosen = task.options[optIdx];
+            const ok = chosen.trim().toLowerCase() === task.correct.trim().toLowerCase();
+            displayTaskResult(task, ok, chosen);
+        }
+
+        function checkTaskInput(taskId) {
+            const task = TASKS.find(t => t.id === taskId);
+            const inp = document.getElementById(`task-ans-${taskId}`);
+            if (!task || !inp) return;
+            const val = inp.value.trim();
+            if (!val) {
+                showToast('Введите ответ');
+                return;
+            }
+            const ok = isNumericAnswerMatch(val, task.correct);
+            displayTaskResult(task, ok, val);
+        }
+
+        function retryTask(taskId) {
+            const fb = document.getElementById(`task-fb-${taskId}`);
+            if (fb) {
+                fb.className = 'hidden mt-4 p-4 rounded-xl border text-xs sm:text-sm leading-relaxed';
+                fb.innerHTML = '';
+            }
+            const inp = document.getElementById(`task-ans-${taskId}`);
+            if (inp) {
+                inp.value = '';
+                inp.focus();
+            }
+        }
+
+        function displayTaskResult(task, ok, userAnswer) {
+            const fb = document.getElementById(`task-fb-${task.id}`);
+            fb.classList.remove('hidden');
+
+            if (ok) {
+                appState.failedTasks = appState.failedTasks.filter(id => id !== task.id);
+                let pulsed = false;
+                if (!appState.solvedTasks.includes(task.id)) {
+                    appState.solvedTasks.push(task.id);
+                    pulsed = true;
+                    showToast('Верно! +10 XP');
+                }
+                saveState();
+                updateGlobalCounters(pulsed);
+                fb.className = 'mt-4 p-4 rounded-xl border border-emerald-500/40 bg-emerald-950/30 text-[var(--ink-main)] text-xs sm:text-sm leading-relaxed transition-all';
+                fb.innerHTML = `<div class="font-bold text-emerald-300 mb-1">✓ Верно! Разбор:</div><div>${task.explanation}</div>`;
+            } else {
+                if (!appState.failedTasks.includes(task.id)) {
+                    appState.failedTasks.push(task.id);
+                    saveState();
+                }
+                fb.className = 'mt-4 p-4 rounded-xl border border-rose-500/40 bg-rose-950/30 text-[var(--ink-main)] text-xs sm:text-sm leading-relaxed transition-all';
+                fb.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <div class="font-bold text-rose-300">✕ Ответ «${userAnswer}» неверный. Правильный ответ: ${task.correct}</div>
+                        <button onclick="retryTask('${task.id}')" class="text-xs font-bold underline text-rose-300">Попробовать снова</button>
+                    </div>
+                    <div>${task.explanation}</div>
+                `;
+            }
+            renderMathIn(fb);
+        }
+
+        function buildProgressPageHTML() {
+            const totalTasks = getTotalTasksCount();
+            const totalCards = getTotalCardsCount();
+            const solvedCount = appState.solvedTasks.length;
+            const learnedCount = appState.learnedCards.length;
+            const xp = getXP();
+            const overallPct = Math.round(((solvedCount + learnedCount) / (totalTasks + totalCards)) * 100);
+
+            const renderSectionBlock = (sec, label, badgeBg, badgeText) => {
+                const list = TOPICS.filter(t => t.section === sec);
+                const sTasks = TASKS.filter(t => t.section === sec);
+                const sSolved = sTasks.filter(t => appState.solvedTasks.includes(t.id)).length;
+                const sLearned = list.reduce((acc, t) => acc + t.cards.filter(c => appState.learnedCards.includes(c.id)).length, 0);
+                const sTotalCards = list.reduce((acc, t) => acc + t.cards.length, 0);
+                const sPct = (sTasks.length + sTotalCards) ? Math.round(((sSolved + sLearned) / (sTasks.length + sTotalCards)) * 100) : 0;
+
+                const rowsHTML = list.map(topic => {
+                    const tTasks = TASKS.filter(tk => tk.topicId === topic.id);
+                    const tSolved = tTasks.filter(tk => appState.solvedTasks.includes(tk.id)).length;
+                    const tLearned = topic.cards.filter(c => appState.learnedCards.includes(c.id)).length;
+                    const fPct = topic.cards.length ? Math.round((tLearned / topic.cards.length) * 100) : 0;
+                    const zPct = tTasks.length ? Math.round((tSolved / tTasks.length) * 100) : 0;
+
+                    return `
+                        <div class="scroll-reveal py-4 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="reveal-text">
+                                <div class="text-sm font-semibold text-[var(--ink-main)]">${topic.title}</div>
+                                <div class="text-[11px] text-[var(--ink-muted)] mt-0.5">${topic.subtitle}</div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-5 text-xs">
+                                <div class="w-28">
+                                    <div class="flex justify-between text-[11px] text-[var(--ink-muted)] mb-1">
+                                        <span>Формулы</span>
+                                        <span>${tLearned}/${topic.cards.length}</span>
+                                    </div>
+                                    <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                        <div class="h-full bg-white rounded-full" style="width: ${fPct}%"></div>
+                                    </div>
+                                </div>
+                                <div class="w-28">
+                                    <div class="flex justify-between text-[11px] text-[var(--ink-muted)] mb-1">
+                                        <span>Задачи</span>
+                                        <span>${tSolved}/${tTasks.length}</span>
+                                    </div>
+                                    <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                        <div class="h-full bg-[#2563EB] rounded-full" style="width: ${zPct}%"></div>
+                                    </div>
+                                </div>
+                                <button onclick="openCourseModal('${topic.id}')" class="text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink-main)] transition-colors">
+                                    курс →
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="editorial-card rounded-3xl p-6">
+                        <div class="scroll-reveal">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-3 py-1 rounded-full text-[10.5px] font-bold tracking-[0.12em] uppercase ${badgeBg} ${badgeText}">${label}</span>
+                                <span class="font-editorial text-3xl font-semibold text-[var(--ink-main)]">${sPct}%</span>
+                            </div>
+                            <div class="reveal-text font-editorial text-2xl font-semibold text-[var(--ink-main)] mb-3">
+                                ${list.length} ${list.length === 1 ? 'тема раздела' : (list.length < 5 ? 'темы раздела' : 'тем раздела')}
+                            </div>
+                            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mb-3">
+                                <div class="h-full bg-white rounded-full transition-all duration-500" style="width: ${sPct}%"></div>
+                            </div>
+                        </div>
+                        <div>${rowsHTML}</div>
+                    </div>
+                `;
+            };
+
+            return `
+                <div class="space-y-6">
+                    <div class="scroll-reveal flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="reveal-text">
+                            <div class="text-[10.5px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)] mb-1.5">
+                                — ЛИЧНЫЙ ПРОГРЕСС
+                            </div>
+                            <h1 class="font-editorial text-5xl sm:text-6xl font-medium text-[var(--ink-main)] leading-none">
+                                Прогресс
+                            </h1>
+                            <p class="text-sm text-[var(--ink-muted)] mt-3">
+                                Сводка по выученным формулам и решённым задачам по каждой теме.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="exportProgressJSON()" class="px-3.5 py-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-semibold text-[var(--ink-main)] hover:border-blue-400 transition-colors">
+                                Экспорт JSON
+                            </button>
+                            <button onclick="toggleImportBox()" class="px-3.5 py-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-semibold text-[var(--ink-main)] hover:border-blue-400 transition-colors">
+                                Импорт JSON
+                            </button>
+                            <button onclick="resetAllProgress()" class="px-3.5 py-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-semibold text-[var(--ink-muted)] hover:text-rose-400 transition-colors">
+                                Сбросить
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="json-import-box" class="hidden editorial-card rounded-2xl p-4 space-y-3">
+                        <div class="text-xs font-bold text-[var(--ink-main)]">Вставьте сохранённый JSON прогресса:</div>
+                        <textarea id="json-import-area" rows="3" placeholder='{"learnedCards":[],"solvedTasks":[]}' class="w-full p-3 rounded-xl border border-[var(--border-hairline)] bg-[#161920] font-mono text-xs text-[var(--ink-main)] focus:outline-none focus:border-blue-400"></textarea>
+                        <div class="flex items-center gap-2">
+                            <button onclick="applyImportedProgress()" class="px-4 py-2 rounded-full bg-white text-[#181A1F] text-xs font-bold">
+                                Загрузить данные
+                            </button>
+                            <button onclick="toggleImportBox()" class="px-4 py-2 rounded-full border border-[var(--border-hairline)] text-xs font-semibold text-[var(--ink-muted)]">
+                                Отмена
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="scroll-reveal editorial-card rounded-2xl p-5" style="--reveal-delay: 0ms">
+                            <div class="reveal-text flex items-baseline gap-1.5">
+                                <span class="font-editorial text-4xl font-semibold text-[var(--ink-main)]">${solvedCount}</span>
+                                <span class="text-xs text-[var(--ink-muted)]">из ${totalTasks}</span>
+                            </div>
+                            <div class="reveal-text text-[10.5px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)] mt-1">РЕШЁННЫХ ЗАДАЧ</div>
+                            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mt-4">
+                                <div class="h-full bg-white rounded-full" style="width: ${totalTasks ? Math.round((solvedCount / totalTasks) * 100) : 0}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="scroll-reveal editorial-card rounded-2xl p-5" style="--reveal-delay: 60ms">
+                            <div class="reveal-text flex items-baseline gap-1.5">
+                                <span class="font-editorial text-4xl font-semibold text-[var(--ink-main)]">${learnedCount}</span>
+                                <span class="text-xs text-[var(--ink-muted)]">из ${totalCards}</span>
+                            </div>
+                            <div class="reveal-text text-[10.5px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)] mt-1">ВЫУЧЕННЫХ ФОРМУЛ</div>
+                            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mt-4">
+                                <div class="h-full bg-white rounded-full" style="width: ${totalCards ? Math.round((learnedCount / totalCards) * 100) : 0}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="scroll-reveal editorial-card rounded-2xl p-5" style="--reveal-delay: 120ms">
+                            <div class="reveal-text flex items-baseline gap-1.5">
+                                <span class="font-editorial text-4xl font-semibold text-[var(--ink-main)]">${overallPct}</span>
+                                <span class="text-xs text-[var(--ink-muted)]">%</span>
+                            </div>
+                            <div class="reveal-text text-[10.5px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)] mt-1">ОБЩИЙ ПРОГРЕСС · ${xp} XP</div>
+                            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mt-4">
+                                <div class="h-full bg-white rounded-full" style="width: ${overallPct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        ${renderSectionBlock('algebra', 'АЛГЕБРА', 'bg-blue-500/15', 'text-blue-400')}
+                        ${renderSectionBlock('geometry', 'ГЕОМЕТРИЯ · ОКРУЖНОСТЬ И КРУГ', 'bg-orange-500/15', 'text-[#EA580C]')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function exportProgressJSON() {
+            const payload = JSON.stringify({
+                learnedCards: appState.learnedCards,
+                solvedTasks: appState.solvedTasks,
+                failedTasks: appState.failedTasks,
+                streak: appState.streak
+            }, null, 2);
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(payload).then(() => {
+                    showToast('JSON прогресса скопирован в буфер');
+                }).catch(() => {
+                    toggleImportBox(true, payload);
+                });
+            } else {
+                toggleImportBox(true, payload);
+            }
+        }
+
+        function toggleImportBox(forceOpen = false, prefill = '') {
+            const box = document.getElementById('json-import-box');
+            if (!box) return;
+            const shouldOpen = forceOpen ? true : box.classList.contains('hidden');
+            box.classList.toggle('hidden', !shouldOpen);
+            if (shouldOpen && prefill) {
+                const area = document.getElementById('json-import-area');
+                if (area) area.value = prefill;
+            }
+        }
+
+        function applyImportedProgress() {
+            const area = document.getElementById('json-import-area');
+            if (!area || !area.value.trim()) {
+                showToast('Вставьте JSON');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(area.value.trim());
+                if (Array.isArray(parsed.learnedCards)) appState.learnedCards = parsed.learnedCards;
+                if (Array.isArray(parsed.solvedTasks)) appState.solvedTasks = parsed.solvedTasks;
+                if (Array.isArray(parsed.failedTasks)) appState.failedTasks = parsed.failedTasks;
+                if (typeof parsed.streak === 'number' && parsed.streak > 0) appState.streak = parsed.streak;
+                saveState();
+                renderPage();
+                showToast('Прогресс восстановлен');
+            } catch {
+                showToast('Некорректный формат JSON');
+            }
+        }
+
+        function resetAllProgress() {
+            appState.learnedCards = [];
+            appState.solvedTasks = [];
+            appState.failedTasks = [];
+            appState.flipped = [];
+            examSession = null;
+            saveState();
+            renderPage();
+            showToast('Прогресс сброшен');
+        }
+
+        function openCourseModal(topicId) {
+            const topic = TOPICS.find(t => t.id === topicId);
+            if (!topic) return;
+
+            const isAlgebra = topic.section === 'algebra';
+            document.getElementById('modal-badge').textContent = isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ · ОКРУЖНОСТЬ И КРУГ';
+            document.getElementById('modal-title').textContent = topic.title;
+
+            const formulasBlock = topic.cards.map(c => `
+                <div class="p-4 rounded-2xl bg-[#161920] border border-[var(--border-hairline)] overflow-x-auto">
+                    <div class="text-xs font-bold text-[var(--ink-muted)] mb-1">${c.title}</div>
+                    <div class="text-[var(--ink-main)]">${c.formula}</div>
+                </div>
+            `).join('');
+
+            const modalBody = document.getElementById('modal-body');
+            modalBody.innerHTML = `
+                <div class="space-y-2.5">
+                    <div class="text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)]">ФОРМУЛЫ ПО ТЕМЕ</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${formulasBlock}</div>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-amber-950/25 border border-amber-700/40">
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">
+                        <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                        <span>Шпаргалка</span>
+                    </div>
+                    <div class="text-sm text-amber-100 leading-relaxed">
+                        ${topic.course.cheatSheet}
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-[#161920] border border-[var(--border-hairline)]">
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--ink-main)] mb-2.5">
+                        <i data-lucide="compass" class="w-4 h-4 text-blue-400"></i>
+                        <span>Алгоритм решения</span>
+                    </div>
+                    <div class="text-sm text-[var(--ink-main)]/90 leading-relaxed">
+                        ${topic.course.algorithm}
+                    </div>
+                </div>
+
+                ${topic.course.svgDiagram ? topic.course.svgDiagram : ''}
+
+                <div class="p-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)]">
+                    <div class="text-[11px] font-bold tracking-[0.12em] uppercase text-blue-400 mb-1.5">РАЗБОР ПРИМЕРА</div>
+                    <div class="font-semibold text-sm sm:text-base text-[var(--ink-main)] mb-2">${topic.course.example.q}</div>
+                    <div class="text-sm text-[var(--ink-muted)] leading-relaxed">${topic.course.example.a}</div>
+                </div>
+            `;
+
+            document.getElementById('modal-practice-btn').onclick = () => {
+                closeCourseModal();
+                goToTasksForTopic(topic.section, topic.id);
+            };
+            document.getElementById('course-modal').classList.remove('hidden');
+            renderMathIn(modalBody);
+            lucide.createIcons();
+        }
+
+        function closeCourseModal() {
+            document.getElementById('course-modal').classList.add('hidden');
+        }
+
+        document.getElementById('course-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'course-modal') closeCourseModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeCourseModal();
+                return;
+            }
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+            const shortcutMap = {
+                '1': 'overview',
+                '2': 'algebra',
+                '3': 'geometry',
+                '4': 'tasks',
+                '5': 'cards',
+                '6': 'progress'
+            };
+            if (shortcutMap[e.key]) {
+                navigateTo(shortcutMap[e.key]);
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initPyramidScrollController();
+            updateActiveNav();
+            renderPage();
+        });
+    </script>
+</body>
+</html>

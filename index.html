@@ -6,7 +6,7 @@
     <title>Серёга — Тренажёр по математике</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Instrument Serif, Cormorant Garamond, Plus Jakarta Sans, Inter, JetBrains Mono -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -66,9 +66,7 @@
             box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
         }
 
-        /* =========================================================
-           1. ДВУСТОРОННЯЯ СКРОЛЛ-АНИМАЦИЯ (REVEAL & EXIT)
-           ========================================================= */
+        /* Двусторонняя скролл-анимация появления и ухода */
         .scroll-reveal {
             opacity: 0;
             transform: translateY(24px) scale(0.97);
@@ -87,7 +85,6 @@
             transform: translateY(0) scale(1);
         }
 
-        /* Аккуратный уход вверх или вниз при прокрутке за пределы viewport */
         .scroll-reveal.exit-top {
             opacity: 0;
             transform: translateY(-20px) scale(0.97);
@@ -100,7 +97,6 @@
             transition-delay: 0ms;
         }
 
-        /* Лёгкая внутренняя анимация текста внутри карточки при появлении */
         .scroll-reveal .reveal-text {
             opacity: 0;
             transform: translateY(8px);
@@ -121,9 +117,7 @@
             transition-delay: 0ms;
         }
 
-        /* =========================================================
-           2. 3D-ПИРАМИДА СПРАВА (CSS 3D + ИНЕРЦИЯ СКРОЛЛА)
-           ========================================================= */
+        /* 3D-пирамида справа */
         .pyramid-dock {
             position: fixed;
             right: 16px;
@@ -186,7 +180,6 @@
             will-change: transform;
         }
 
-        /* Основание правильной четырёхугольной пирамиды (84x84) */
         .pyramid-base {
             position: absolute;
             left: 0;
@@ -199,7 +192,6 @@
             box-shadow: inset 0 0 18px rgba(37, 99, 235, 0.25);
         }
 
-        /* Боковые грани пирамиды: ширина основания 84, апофема L = 92 => угол наклона к вертикали = arcsin(42/92) ≈ 27.16deg */
         .pyramid-face {
             position: absolute;
             left: 0;
@@ -231,14 +223,12 @@
             background: linear-gradient(180deg, rgba(251, 146, 60, 0.35) 0%, rgba(37, 99, 235, 0.16) 100%);
         }
 
-        /* Светящиеся рёбра боковых граней через внутренний SVG */
         .pyramid-face svg {
             width: 100%;
             height: 100%;
             display: block;
         }
 
-        /* Светящаяся вершина пирамиды (высота h = sqrt(92^2 - 42^2) ≈ 81.85px от основания y=42 => y ≈ -39.85px) */
         .pyramid-apex-dot {
             position: absolute;
             left: 50%;
@@ -253,7 +243,6 @@
             transform: translateY(-48px);
         }
 
-        /* Floating Hero Cards Animation + Parallax offset */
         @keyframes floatSlowA {
             0%, 100% { transform: translate(var(--px, 0px), var(--py, 0px)) rotate(-2.5deg) translateY(0px); }
             50% { transform: translate(var(--px, 0px), var(--py, 0px)) rotate(-1.5deg) translateY(-6px); }
@@ -354,6 +343,155 @@
         .modal-pop {
             animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+
+        @keyframes cardSpotlightReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(12px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes doubleFlipSpin {
+            0% {
+                opacity: 1;
+                transform: perspective(1400px) translate3d(0px, 0px, 0px) rotateY(0deg) scale(1);
+            }
+            25% {
+                opacity: 1;
+                transform: perspective(1400px) translate3d(0px, -2px, 36px) rotateY(180deg) scale(1.04);
+            }
+            50% {
+                opacity: 1;
+                transform: perspective(1400px) translate3d(0px, -3px, 72px) rotateY(360deg) scale(1.08);
+            }
+            75% {
+                opacity: 1;
+                transform: perspective(1400px) translate3d(0px, -2px, 108px) rotateY(540deg) scale(1.12);
+            }
+            90% {
+                opacity: 0.65;
+                transform: perspective(1400px) translate3d(0px, 0px, 128px) rotateY(684deg) scale(1.14);
+            }
+            100% {
+                opacity: 0;
+                transform: perspective(1400px) translate3d(0px, 0px, 140px) rotateY(720deg) scale(1.15);
+            }
+        }
+
+        .is-double-flipping {
+            z-index: 40;
+            pointer-events: none;
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+            transition-delay: 0ms !important;
+        }
+
+        .is-double-flipping .flip-inner {
+            transform-style: preserve-3d;
+            will-change: transform, opacity;
+            animation: doubleFlipSpin 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .card-spotlight-panel {
+            animation: cardSpotlightReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            will-change: transform, opacity;
+        }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes doubleFlipSpin {
+            0% {
+                opacity: 1;
+                transform: perspective(1200px) translate3d(0px, 0px, 0px) rotateY(0deg) scale(1);
+            }
+            25% {
+                opacity: 1;
+                transform: perspective(1200px) translate3d(0px, -4px, 75px) rotateY(180deg) scale(1.11);
+            }
+            50% {
+                opacity: 1;
+                transform: perspective(1200px) translate3d(0px, -6px, 145px) rotateY(360deg) scale(1.22);
+            }
+            75% {
+                opacity: 1;
+                transform: perspective(1200px) translate3d(0px, -8px, 225px) rotateY(540deg) scale(1.36);
+            }
+            88% {
+                opacity: 0.92;
+                transform: perspective(1200px) translate3d(0px, -10px, 275px) rotateY(650deg) scale(1.44);
+            }
+            100% {
+                opacity: 0;
+                transform: perspective(1200px) translate3d(0px, -12px, 310px) rotateY(720deg) scale(1.48);
+            }
+        }
+
+        .is-double-flipping {
+            z-index: 40;
+            pointer-events: none;
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+            transition-delay: 0ms !important;
+        }
+
+        .is-double-flipping .flip-inner {
+            transform-style: preserve-3d;
+            will-change: transform, opacity;
+            animation: doubleFlipSpin 0.95s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+        }
+
+        .card-spotlight-panel {
+            animation: cardSpotlightReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            will-change: transform, opacity, filter;
+        }
+
+        .geo-card-svg-preview {
+            width: 100%;
+            height: 76px;
+            border-radius: 0.75rem;
+            background: rgba(16, 19, 26, 0.72);
+            border: 1px solid rgba(42, 47, 59, 0.9);
+            padding: 4px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .geo-card-svg-preview svg {
+            width: 100%;
+            height: 100%;
+            max-height: 68px;
+            display: block;
+        }
+
+        .spotlight-diagram-stage svg {
+            width: 100%;
+            max-width: 340px;
+            height: auto;
+            max-height: 235px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* Встроенные иконки на случай недоступности внешнего скрипта Lucide */
+        .inline-svg-icon {
+            width: 1em;
+            height: 1em;
+            display: inline-block;
+            vertical-align: -0.14em;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body class="min-h-screen flex antialiased selection:bg-blue-500/30 selection:text-blue-200">
@@ -400,7 +538,9 @@
 
                         <button id="nav-geometry" onclick="navigateTo('geometry')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all">
                             <span class="flex items-center gap-3">
-                                <i data-lucide="triangle" class="w-4 h-4"></i>
+                                <svg class="w-4 h-4 text-[#F97316] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                                </svg>
                                 <span>Геометрия</span>
                             </span>
                             <span class="w-2 h-2 rounded-full bg-[#F97316]"></span>
@@ -443,7 +583,9 @@
         <div class="p-4">
             <div onclick="navigateTo('progress')" class="relative overflow-hidden cursor-pointer rounded-2xl bg-[#222733] border border-[#2E3545] p-3.5 flex items-center gap-3.5 transition-transform hover:-translate-y-0.5">
                 <div class="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-[#EA580C] shrink-0">
-                    <i data-lucide="flame" class="w-5 h-5 fill-[#F97316]/25"></i>
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="rgba(249, 115, 22, 0.25)" stroke="#EA580C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                    </svg>
                 </div>
                 <div class="relative z-10">
                     <div class="flex items-baseline gap-1.5">
@@ -478,7 +620,9 @@
                 </button>
 
                 <button onclick="navigateTo('progress')" title="Серия занятий" class="h-9 px-3 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] flex items-center gap-1.5 text-xs font-bold text-[#EA580C] hover:border-orange-400/50 transition-colors">
-                    <i data-lucide="flame" class="w-3.5 h-3.5 fill-[#F97316]/30"></i>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="rgba(249, 115, 22, 0.3)" stroke="#EA580C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                    </svg>
                     <span id="top-streak-pill">1</span>
                 </button>
             </div>
@@ -559,6 +703,54 @@
     <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none transform translate-y-16 opacity-0 transition-all duration-300 bg-white text-[#181A1F] px-4 py-2.5 rounded-full shadow-lg text-xs font-bold flex items-center gap-2">
         <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
         <span id="toast-text">Готово</span>
+    </div>
+
+    <!-- EXPANDED HALF-SITE CARD SPOTLIGHT MODAL -->
+    <div id="card-spotlight-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="card-spotlight-panel w-full max-w-5xl min-h-[56vh] max-h-[90vh] rounded-3xl bg-[#161920] border border-[#2F3647] shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col">
+            <!-- Header -->
+            <div class="px-6 py-4 sm:px-8 sm:py-5 border-b border-[var(--border-hairline)] flex items-start justify-between gap-4 bg-[#111318]">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="spotlight-section-badge" class="text-[10.5px] font-bold uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300">ГЕОМЕТРИЯ</span>
+                        <span id="spotlight-topic-label" class="text-xs font-medium text-[var(--ink-muted)]">Тема</span>
+                        <span id="spotlight-learned-badge" class="hidden text-[10.5px] font-bold uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">✓ ВЫУЧЕНО</span>
+                    </div>
+                    <h2 id="spotlight-card-title" class="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--ink-main)] leading-tight">Заголовок карточки</h2>
+                </div>
+
+                <button onclick="closeCardSpotlight()" class="p-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--ink-muted)] hover:text-[var(--ink-main)] hover:border-white/25 transition-colors shrink-0" title="Закрыть (Esc)">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Main Half-Screen Content Body -->
+            <div id="spotlight-modal-body" class="p-6 sm:p-8 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"></div>
+
+            <!-- Footer Actions -->
+            <div class="px-6 py-4 sm:px-8 border-t border-[var(--border-hairline)] bg-[#111318] flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="spotlight-learned-btn" class="px-4 py-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-bold text-[var(--ink-main)] hover:border-emerald-400/60 transition-colors inline-flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                        <span id="spotlight-learned-btn-text">Отметить как выученную</span>
+                    </button>
+                    <button id="spotlight-course-btn" class="px-4 py-2.5 rounded-full border border-amber-500/35 bg-amber-500/10 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition-colors inline-flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>Мини-курс и шпаргалка</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                    <button onclick="closeCardSpotlight()" class="px-5 py-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink-main)] transition-colors">
+                        Закрыть
+                    </button>
+                    <button id="spotlight-tasks-btn" class="px-5 py-2.5 rounded-full bg-white text-[#181A1F] text-xs font-bold hover:opacity-90 transition-opacity inline-flex items-center gap-2">
+                        <span>Задачи по теме</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -994,6 +1186,99 @@
                 }
             },
             {
+                id: 'alg-power-func',
+                section: 'algebra',
+                order: 16,
+                title: 'Свойства степенной функции',
+                subtitle: 'y = x^α при чётных, нечётных, отрицательных и дробных показателях',
+                cards: [
+                    {
+                        id: 'fc-pf-1',
+                        title: 'Натуральные чётные и нечётные показатели',
+                        sub: 'Степенная функция y = xⁿ · Алгебра',
+                        formula: `$$y = x^{2n}: \\; D=\\mathbb{R},\\; E=[0;+\\infty), \\text{ чётная}, \\downarrow (-\\infty;0], \\uparrow [0;+\\infty)$$
+                                  $$y = x^{2n+1}: \\; D=\\mathbb{R},\\; E=\\mathbb{R}, \\text{ нечётная}, \\uparrow \\text{ на } \\mathbb{R}$$`
+                    },
+                    {
+                        id: 'fc-pf-2',
+                        title: 'Отрицательные и дробные показатели',
+                        sub: 'Степенная функция y = x^α · Алгебра',
+                        formula: `$$y = x^{-2n}: \\; D=\\mathbb{R}\\setminus\\{0\\},\\; E=(0;+\\infty); \\quad y = x^{-2n-1}: \\; D,E=\\mathbb{R}\\setminus\\{0\\}$$
+                                  $$y = x^{\\frac{p}{q}} \\;(\\tfrac{p}{q}>0): \\; D=[0;+\\infty); \\quad y = x^{\\frac{p}{q}} \\;(\\tfrac{p}{q}<0): \\; D=(0;+\\infty)$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>📊 <strong>Главный ориентир — знак и вид показателя $\\alpha$:</strong> при $\\alpha > 0$ функция возрастает на $[0; +\\infty)$ и проходит через $(0; 0)$, а при $\\alpha < 0$ — убывает на $(0; +\\infty)$, не пересекает оси и имеет асимптоты $x = 0$ и $y = 0$.</p><p class="mt-2">🔍 Для нецелого дробного показателя $x^{\\frac{p}{q}}$ ($q > 1$) область определения на $x \\ge 0$ (или $x > 0$ при отрицательной степени).</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Определите тип показателя $\\alpha$: натуральный чётный/нечётный, целый отрицательный или дробный.</li><li>Найдите область определения $D(y)$ (исключите $x = 0$ при $\\alpha < 0$ и $x < 0$ при нецелом $\\alpha$).</li><li>Для сравнения значений $a^\\alpha$ и $b^\\alpha$ используйте монотонность функции на нужном промежутке.</li></ol>`,
+                    example: {
+                        q: 'Найдите область определения функции $y = (x - 4)^{-\\frac{2}{3}}$ и сравните $0{,}7^4$ и $0{,}8^4$.',
+                        a: 'Показатель $-\\frac{2}{3} < 0$ нецелый, поэтому основание строго положительно: $x - 4 > 0 \\implies D(y) = \\mathbf{(4; +\\infty)}$.<br>Функция $y = x^4$ возрастает на $[0; +\\infty)$, так как $0 < 0{,}7 < 0{,}8$, то <strong>$0{,}7^4 < 0{,}8^4$</strong>.'
+                    }
+                }
+            },
+            {
+                id: 'alg-log-def',
+                section: 'algebra',
+                order: 17,
+                title: 'Определение логарифма и основное логарифмическое тождество',
+                subtitle: 'log_a b = c ⇔ a^c = b, область существования (ОДЗ) и тождество a^{log_a b} = b',
+                cards: [
+                    {
+                        id: 'fc-log-1',
+                        title: 'Определение логарифма и ОДЗ',
+                        sub: 'Логарифмы · Алгебра',
+                        formula: `$$\\log_a b = c \\iff a^c = b \\quad (a > 0,\\; a \\neq 1,\\; b > 0)$$
+                                  $$\\lg b = \\log_{10} b, \\quad \\ln b = \\log_e b, \\quad \\log_a 1 = 0, \\quad \\log_a a = 1$$`
+                    },
+                    {
+                        id: 'fc-log-2',
+                        title: 'Основное логарифмическое тождество',
+                        sub: 'Тождество и степени · Алгебра',
+                        formula: `$$a^{\\log_a b} = b \\quad (a > 0,\\; a \\neq 1,\\; b > 0)$$
+                                  $$a^{k\\log_a b} = b^k, \\quad a^{\\log_a b + c} = b \\cdot a^c$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>💡 <strong>Логарифм — это показатель степени:</strong> $\\log_a b$ отвечает на вопрос «в какую степень нужно возвести $a$, чтобы получить $b$?».</p><p class="mt-2">🛡️ <strong>Три условия ОДЗ:</strong> основание $a > 0$, $a \\neq 1$, подлогарифмическое выражение $b > 0$.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>При вычислении $\\log_a b$ представьте $b$ как степень основания $a^c$ — ответом будет показатель $c$.</li><li>В выражениях вида $a^{m + k\\log_a b}$ разбейте степень по свойствам степеней на произведение $a^m \\cdot (a^{\\log_a b})^k = a^m \\cdot b^k$.</li><li>В уравнениях обязательно проверяйте ОДЗ: $b > 0$, $a > 0$, $a \\neq 1$.</li></ol>`,
+                    example: {
+                        q: 'Вычислите: $3^{2 + \\log_3 5} - \\log_2 \\frac{1}{8}$.',
+                        a: '$3^{2 + \\log_3 5} = 3^2 \\cdot 3^{\\log_3 5} = 9 \\cdot 5 = 45$.<br>$\\log_2 \\frac{1}{8} = \\log_2 (2^{-3}) = -3$.<br>Итого: $45 - (-3) = \\mathbf{48}$.'
+                    }
+                }
+            },
+            {
+                id: 'alg-exp-func',
+                section: 'algebra',
+                order: 18,
+                title: 'Показательная функция',
+                subtitle: 'y = a^x (a > 0, a ≠ 1), монотонность при a > 1 и 0 < a < 1, простейшие уравнения и неравенства',
+                cards: [
+                    {
+                        id: 'fc-exp-1',
+                        title: 'Свойства показательной функции y = aˣ',
+                        sub: 'Показательная функция · Алгебра',
+                        formula: `$$y = a^x \\;(a > 0, a \\neq 1): \\; D(y) = \\mathbb{R}, \\quad E(y) = (0; +\\infty)$$
+                                  $$a > 1 \\implies y \\uparrow \\text{ на } \\mathbb{R}; \\quad 0 < a < 1 \\implies y \\downarrow \\text{ на } \\mathbb{R}; \\quad a^0 = 1$$`
+                    },
+                    {
+                        id: 'fc-exp-2',
+                        title: 'Показательные уравнения и неравенства',
+                        sub: 'Смена знака при 0 < a < 1 · Алгебра',
+                        formula: `$$a^{f(x)} = a^{g(x)} \\iff f(x) = g(x)$$
+                                  $$a^{f(x)} > a^{g(x)} \\iff \\begin{cases} f(x) > g(x), & a > 1 \\\\ f(x) < g(x), & 0 < a < 1 \\end{cases}$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🚨 <strong>Ловушка дробного основания:</strong> если основание степени $0 < a < 1$ (например, $\\frac{1}{2}$ или $0{,}3$), при отбрасывании оснований <strong>знак неравенства меняется на противоположный</strong>!</p><p class="mt-2">✨ Значение $a^x$ всегда строго положительно ($a^x > 0$), поэтому уравнение $a^x = -4$ корней не имеет.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Приведите левую и правую части к одному основанию $a$ ($a > 0, a \\neq 1$).</li><li>В уравнении просто приравняйте показатели: $f(x) = g(x)$.</li><li>В неравенстве сравните основание с единицей: при $a > 1$ знак сохраните, при $0 < a < 1$ — переверните.</li></ol>`,
+                    example: {
+                        q: 'Решите показательное неравенство: $\\left(\\frac{1}{3}\\right)^{2x - 1} \\ge \\frac{1}{27}$.',
+                        a: 'Представим $\\frac{1}{27} = \\left(\\frac{1}{3}\\right)^3$. Так как основание $0 < \\frac{1}{3} < 1$, меняем знак неравенства:<br>$2x - 1 \\le 3 \\implies 2x \\le 4 \\implies x \\le 2$. Ответ: <strong>$(-\\infty; 2]$</strong>.'
+                    }
+                }
+            },
+            {
                 id: 'geo-circle',
                 section: 'geometry',
                 order: 1,
@@ -1004,6 +1289,22 @@
                         id: 'fc-geo-1',
                         title: 'Длина окружности, площадь круга и сектора',
                         sub: 'Окружность и круг · Геометрия',
+                        diagramSvg: `<svg viewBox="0 0 180 96">
+                            <circle cx="54" cy="48" r="34" fill="rgba(59,130,246,0.12)" stroke="#60A5FA" stroke-width="2"/>
+                            <line x1="54" y1="48" x2="88" y2="48" stroke="#F97316" stroke-width="2.2"/>
+                            <circle cx="54" cy="48" r="2.5" fill="#F4F2ED"/>
+                            <text x="44" y="42" font-size="10" font-weight="bold" fill="#F4F2ED">O</text>
+                            <text x="67" y="42" font-size="10" font-weight="bold" fill="#FB923C">R</text>
+                            <circle cx="136" cy="48" r="34" fill="rgba(59,130,246,0.06)" stroke="#60A5FA" stroke-width="1.6"/>
+                            <path d="M 136 48 L 164 28 A 34 34 0 0 1 168 58 Z" fill="rgba(249,115,22,0.32)" stroke="#F97316" stroke-width="1.8"/>
+                            <text x="148" y="47" font-size="10" font-weight="bold" fill="#FDBA74">α</text>
+                            <text x="166" y="44" font-size="9.5" font-weight="bold" fill="#FB923C">l</text>
+                        </svg>`,
+                        notationLegend: [
+                            { sym: 'R, D', desc: 'радиус и диаметр окружности ($D = 2R$) от центра $O$ до границы круга' },
+                            { sym: 'C, S', desc: 'длина окружности ($2\\pi R$) и площадь всего круга ($\\pi R^2$)' },
+                            { sym: 'α, l', desc: 'центральный угол сектора в градусах и длина дуги $l$, ограничивающей сектор' }
+                        ],
                         formula: `$$C = 2\\pi R = \\pi D, \\quad S_{\\text{круга}} = \\pi R^2$$
                                   $$l_{\\text{дуги}} = \\frac{\\pi R \\alpha}{180^\\circ}, \\quad S_{\\text{сектора}} = \\frac{\\pi R^2 \\alpha}{360^\\circ}$$`
                     },
@@ -1011,6 +1312,22 @@
                         id: 'fc-geo-2',
                         title: 'Уравнение окружности',
                         sub: 'Окружность и круг · Координаты',
+                        diagramSvg: `<svg viewBox="0 0 180 96">
+                            <line x1="22" y1="78" x2="164" y2="78" stroke="#6B7280" stroke-width="1.2"/>
+                            <line x1="34" y1="12" x2="34" y2="88" stroke="#6B7280" stroke-width="1.2"/>
+                            <circle cx="96" cy="46" r="26" fill="rgba(59,130,246,0.12)" stroke="#60A5FA" stroke-width="2"/>
+                            <line x1="96" y1="46" x2="120" y2="34" stroke="#F97316" stroke-width="2"/>
+                            <circle cx="96" cy="46" r="2.5" fill="#F4F2ED"/>
+                            <circle cx="120" cy="34" r="2.5" fill="#34D399"/>
+                            <text x="72" y="38" font-size="9.5" font-weight="bold" fill="#F4F2ED">O(x₀;y₀)</text>
+                            <text x="108" y="29" font-size="10" font-weight="bold" fill="#FB923C">R</text>
+                            <text x="124" y="35" font-size="9.5" font-weight="bold" fill="#34D399">M(x;y)</text>
+                        </svg>`,
+                        notationLegend: [
+                            { sym: '(x₀; y₀)', desc: 'координаты центра окружности $O$ на координатной плоскости' },
+                            { sym: '(x; y)', desc: 'координаты произвольной точки $M$, лежащей на окружности' },
+                            { sym: 'R', desc: 'радиус окружности — расстояние от центра $O(x_0; y_0)$ до точки $M(x; y)$' }
+                        ],
                         formula: `$$(x - x_0)^2 + (y - y_0)^2 = R^2$$
                                   $$\\text{Центр } O(x_0; y_0), \\quad \\text{радиус } R$$`
                     },
@@ -1018,6 +1335,23 @@
                         id: 'fc-geo-3',
                         title: 'Вписанные и центральные углы',
                         sub: 'Окружность и круг · Углы',
+                        diagramSvg: `<svg viewBox="0 0 180 96">
+                            <circle cx="92" cy="50" r="36" fill="none" stroke="#60A5FA" stroke-width="1.8"/>
+                            <path d="M 62 74 A 36 36 0 0 0 122 74" fill="none" stroke="#F97316" stroke-width="3"/>
+                            <line x1="92" y1="50" x2="62" y2="74" stroke="#60A5FA" stroke-width="1.7"/>
+                            <line x1="92" y1="50" x2="122" y2="74" stroke="#60A5FA" stroke-width="1.7"/>
+                            <line x1="92" y1="14" x2="62" y2="74" stroke="#34D399" stroke-width="1.7"/>
+                            <line x1="92" y1="14" x2="122" y2="74" stroke="#34D399" stroke-width="1.7"/>
+                            <text x="96" y="48" font-size="9.5" font-weight="bold" fill="#60A5FA">O (2α)</text>
+                            <text x="87" y="11" font-size="9.5" font-weight="bold" fill="#34D399">C (α)</text>
+                            <text x="50" y="81" font-size="9.5" font-weight="bold" fill="#F4F2ED">A</text>
+                            <text x="125" y="81" font-size="9.5" font-weight="bold" fill="#F4F2ED">B</text>
+                        </svg>`,
+                        notationLegend: [
+                            { sym: '∠AOB', desc: 'центральный угол с вершиной в центре $O$; равен градусной мере дуги $\\smile AB$' },
+                            { sym: '∠ACB', desc: 'вписанный угол с вершиной $C$ на окружности; равен половине дуги $\\smile AB$ и $\\frac{1}{2}\\angle AOB$' },
+                            { sym: 'A, B', desc: 'концы дуги $\\smile AB$, на которую опираются оба угла' }
+                        ],
                         formula: `$$\\angle AOB_{\\text{центр}} = \\smile AB$$
                                   $$\\angle ACB_{\\text{впис}} = \\frac{1}{2}\\smile AB = \\frac{1}{2}\\angle AOB$$`
                     },
@@ -1025,6 +1359,24 @@
                         id: 'fc-geo-4',
                         title: 'Касательные, хорды и секущие',
                         sub: 'Окружность и круг · Отрезки',
+                        diagramSvg: `<svg viewBox="0 0 180 96">
+                            <circle cx="64" cy="48" r="32" fill="none" stroke="#60A5FA" stroke-width="1.8"/>
+                            <line x1="22" y1="24" x2="106" y2="72" stroke="#34D399" stroke-width="1.7"/>
+                            <line x1="24" y1="70" x2="104" y2="26" stroke="#34D399" stroke-width="1.7"/>
+                            <text x="56" y="45" font-size="9.5" font-weight="bold" fill="#F4F2ED">M</text>
+                            <line x1="164" y1="12" x2="164" y2="84" stroke="#F97316" stroke-width="2"/>
+                            <line x1="112" y1="48" x2="164" y2="48" stroke="#60A5FA" stroke-width="1.6"/>
+                            <line x1="112" y1="48" x2="164" y2="24" stroke="#60A5FA" stroke-width="1.6"/>
+                            <text x="102" y="51" font-size="9.5" font-weight="bold" fill="#F4F2ED">A</text>
+                            <text x="167" y="27" font-size="9.5" font-weight="bold" fill="#FB923C">B</text>
+                            <text x="148" y="44" font-size="9.5" font-weight="bold" fill="#60A5FA">C</text>
+                            <text x="148" y="58" font-size="9.5" font-weight="bold" fill="#60A5FA">D</text>
+                        </svg>`,
+                        notationLegend: [
+                            { sym: 'AM · MB = CM · MD', desc: 'произведения отрезков пересекающихся в точке $M$ хорд равны' },
+                            { sym: 'AB² = AC · AD', desc: 'квадрат отрезка касательной $AB$ равен произведению всей секущей $AD$ на её внешнюю часть $AC$' },
+                            { sym: 'r ⊥ касательной', desc: 'радиус, проведённый в точку касания, образует с касательной прямой угол $90^\\circ$' }
+                        ],
                         formula: `$$r \\perp \\text{касательной}, \\quad AM \\cdot MB = CM \\cdot MD$$
                                   $$AB^2 = AC \\cdot AD \\quad (AB \\text{ — касательная})$$`
                     },
@@ -1032,6 +1384,23 @@
                         id: 'fc-geo-5',
                         title: 'Вписанная и описанная окружности',
                         sub: 'Окружность и круг · Многоугольники',
+                        diagramSvg: `<svg viewBox="0 0 180 96">
+                            <circle cx="52" cy="48" r="24" fill="none" stroke="#60A5FA" stroke-width="1.6"/>
+                            <polygon points="32,26 72,26 72,70 32,70" fill="none" stroke="#F97316" stroke-width="1.8"/>
+                            <text x="48" y="22" font-size="9.5" font-weight="bold" fill="#FB923C">a</text>
+                            <text x="76" y="51" font-size="9.5" font-weight="bold" fill="#FB923C">b</text>
+                            <text x="48" y="81" font-size="9.5" font-weight="bold" fill="#FB923C">c</text>
+                            <text x="21" y="51" font-size="9.5" font-weight="bold" fill="#FB923C">d</text>
+                            <circle cx="136" cy="48" r="30" fill="none" stroke="#34D399" stroke-width="1.6"/>
+                            <polygon points="136,18 164,48 136,78 108,48" fill="rgba(59,130,246,0.12)" stroke="#60A5FA" stroke-width="1.8"/>
+                            <text x="132" y="14" font-size="9.5" font-weight="bold" fill="#F4F2ED">A</text>
+                            <text x="132" y="90" font-size="9.5" font-weight="bold" fill="#F4F2ED">C</text>
+                        </svg>`,
+                        notationLegend: [
+                            { sym: 'p, r', desc: 'полупериметр $p = \\frac{P}{2}$ и радиус $r$ вписанной окружности ($S = p \\cdot r$)' },
+                            { sym: 'a + c = b + d', desc: 'в описанном четырёхугольнике суммы противоположных сторон равны' },
+                            { sym: '∠A + ∠C = 180°', desc: 'во вписанном четырёхугольнике суммы противоположных углов равны $180^\\circ$; в прямоугольном $\\triangle$ $R = \\frac{c}{2}$' }
+                        ],
                         formula: `$$S = p \\cdot r, \\quad R_{\\text{прям. }\\triangle} = \\frac{c}{2}$$
                                   $$a + c = b + d \\; (\\text{впис.}), \\quad \\angle A + \\angle C = 180^\\circ \\; (\\text{опис.})$$`
                     }
@@ -1062,6 +1431,248 @@
                     example: {
                         q: 'Окружность задана уравнением $(x - 2)^2 + (y + 5)^2 = 36$. Укажите центр и радиус.',
                         a: 'Центр имеет координаты <strong>$(2; -5)$</strong>, радиус $R = \\sqrt{36} = \\mathbf{6}$.'
+                    }
+                }
+            },
+            {
+                id: 'geo-thales',
+                section: 'geometry',
+                order: 2,
+                title: 'Теорема Фалеса и пропорциональные отрезки',
+                subtitle: 'Параллельные прямые на сторонах угла, обобщённая теорема Фалеса и средняя линия',
+                cards: [
+                    {
+                        id: 'fc-thales-1',
+                        title: 'Теорема Фалеса и средняя линия',
+                        sub: 'Теорема Фалеса · Геометрия',
+                        diagramSvg: `<svg viewBox="0 0 180 96">
+                            <line x1="20" y1="82" x2="155" y2="16" stroke="#9CA3AF" stroke-width="1.6"/>
+                            <line x1="20" y1="82" x2="166" y2="82" stroke="#9CA3AF" stroke-width="1.6"/>
+                            <line x1="68" y1="58" x2="68" y2="88" stroke="#60A5FA" stroke-width="1.8"/>
+                            <line x1="112" y1="37" x2="112" y2="88" stroke="#F97316" stroke-width="1.8"/>
+                            <text x="10" y="88" font-size="9.5" font-weight="bold" fill="#F4F2ED">O</text>
+                            <text x="62" y="52" font-size="9.5" font-weight="bold" fill="#60A5FA">A</text>
+                            <text x="106" y="31" font-size="9.5" font-weight="bold" fill="#FB923C">B</text>
+                            <text x="62" y="95" font-size="9" font-weight="bold" fill="#60A5FA">A₁</text>
+                            <text x="106" y="95" font-size="9" font-weight="bold" fill="#FB923C">B₁</text>
+                        </svg>`,
+                        notationLegend: [
+                            { sym: 'AA₁ ∥ BB₁ ∥ CC₁', desc: 'параллельные прямые, пересекающие две стороны угла (или два луча)' },
+                            { sym: 'AB, BC / A₁B₁, B₁C₁', desc: 'последовательные отрезки, отсекаемые параллельными прямыми на сторонах угла' },
+                            { sym: 'MN', desc: 'средняя линия треугольника ($\\frac{AC}{2}$) или трапеции ($\\frac{a + b}{2}$)' }
+                        ],
+                        formula: `$$AA_1 \\parallel BB_1 \\parallel CC_1,\\; AB = BC \\implies A_1B_1 = B_1C_1$$
+                                  $$MN_{\\text{ср. линия }\\triangle} = \\frac{AC}{2}, \\quad MN_{\\text{трап.}} = \\frac{a + b}{2}$$`
+                    },
+                    {
+                        id: 'fc-thales-2',
+                        title: 'Обобщённая теорема Фалеса',
+                        sub: 'Теорема о пропорциональных отрезках',
+                        diagramSvg: `<svg viewBox="0 0 180 96">
+                            <line x1="22" y1="82" x2="152" y2="18" stroke="#9CA3AF" stroke-width="1.6"/>
+                            <line x1="22" y1="82" x2="164" y2="82" stroke="#9CA3AF" stroke-width="1.6"/>
+                            <line x1="64" y1="61" x2="64" y2="87" stroke="#60A5FA" stroke-width="1.8"/>
+                            <line x1="124" y1="32" x2="124" y2="87" stroke="#F97316" stroke-width="1.8"/>
+                            <text x="12" y="88" font-size="9.5" font-weight="bold" fill="#F4F2ED">O</text>
+                            <text x="41" y="77" font-size="9" font-weight="bold" fill="#93C5FD">OA</text>
+                            <text x="90" y="53" font-size="9" font-weight="bold" fill="#FDBA74">AB</text>
+                            <text x="41" y="94" font-size="9" font-weight="bold" fill="#93C5FD">OA₁</text>
+                            <text x="90" y="94" font-size="9" font-weight="bold" fill="#FDBA74">A₁B₁</text>
+                        </svg>`,
+                        notationLegend: [
+                            { sym: 'OA, AB, OB', desc: 'отрезки от вершины угла $O$ до точек пересечения с параллельными прямыми на первой стороне' },
+                            { sym: 'OA₁, A₁B₁, OB₁', desc: 'соответствующие отрезки на второй стороне того же угла' },
+                            { sym: 'OA / AB = OA₁ / A₁B₁', desc: 'отношение длин отрезков на одной стороне равно отношению соответствующих отрезков на другой' }
+                        ],
+                        formula: `$$AA_1 \\parallel BB_1 \\parallel CC_1 \\implies \\frac{AB}{BC} = \\frac{A_1B_1}{B_1C_1}$$
+                                  $$\\frac{OA}{OB} = \\frac{OA_1}{OB_1}$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>📏 <strong>Параллельные прямые «копируют» пропорцию:</strong> в каком отношении параллельные прямые делят одну сторону угла, в таком же отношении они делят и вторую его сторону.</p><p class="mt-2">✂️ Средняя линия треугольника параллельна основанию и равна его половине; средняя линия трапеции равна полусумме оснований.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Найдите пучок параллельных прямых, пересекающих две стороны угла или треугольника.</li><li>Составьте пропорцию из соответствующих отрезков на одной и на другой стороне: $\\frac{AB}{BC} = \\frac{A_1B_1}{B_1C_1}$.</li><li>Выразите неизвестный отрезок через свойство пропорции.</li></ol>`,
+                    svgDiagram: `
+                        <div class="p-4 rounded-2xl bg-[#161920] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-around gap-6">
+                            <svg viewBox="0 0 210 165" class="w-44 h-36">
+                                <line x1="25" y1="145" x2="175" y2="25" stroke="#9CA3AF" stroke-width="1.8"/>
+                                <line x1="25" y1="145" x2="195" y2="145" stroke="#9CA3AF" stroke-width="1.8"/>
+                                <line x1="78" y1="90" x2="78" y2="155" stroke="#3B82F6" stroke-width="2"/>
+                                <line x1="138" y1="42" x2="138" y2="155" stroke="#F97316" stroke-width="2"/>
+                                <circle cx="25" cy="145" r="3" fill="#F4F2ED"/>
+                                <circle cx="78" cy="102" r="3" fill="#60A5FA"/>
+                                <circle cx="138" cy="54" r="3" fill="#FB923C"/>
+                                <circle cx="78" cy="145" r="3" fill="#60A5FA"/>
+                                <circle cx="138" cy="145" r="3" fill="#FB923C"/>
+                                <text x="12" y="152" font-size="11" font-weight="bold" fill="#F4F2ED">O</text>
+                                <text x="66" y="95" font-size="11" font-weight="bold" fill="#60A5FA">A</text>
+                                <text x="128" y="47" font-size="11" font-weight="bold" fill="#FB923C">B</text>
+                                <text x="72" y="161" font-size="11" font-weight="bold" fill="#60A5FA">A₁</text>
+                                <text x="132" y="161" font-size="11" font-weight="bold" fill="#FB923C">B₁</text>
+                            </svg>
+                            <div class="text-xs sm:text-sm space-y-1.5 max-w-xs text-[var(--ink-muted)]">
+                                <p class="font-bold text-[var(--ink-main)]">Чертёж к теореме Фалеса:</p>
+                                <p>Так как $AA_1 \\parallel BB_1$, выполняется равенство отношений $\\frac{OA}{AB} = \\frac{OA_1}{A_1B_1}$ и $\\frac{OA}{OB} = \\frac{OA_1}{OB_1}$.</p>
+                            </div>
+                        </div>
+                    `,
+                    example: {
+                        q: 'Параллельные прямые пересекают стороны угла $O$ в точках $A, B$ и $A_1, B_1$. Найдите $A_1B_1$, если $OA = 6$, $AB = 9$, $OA_1 = 8$.',
+                        a: 'По обобщённой теореме Фалеса: $\\frac{OA}{AB} = \\frac{OA_1}{A_1B_1} \\implies \\frac{6}{9} = \\frac{8}{A_1B_1} \\implies A_1B_1 = \\frac{9 \\cdot 8}{6} = \\mathbf{12}$.'
+                    }
+                }
+            },
+            {
+                id: 'geo-similarity',
+                section: 'geometry',
+                order: 3,
+                title: 'Признаки подобия треугольников',
+                subtitle: 'Три признака подобия, коэффициент подобия k и отношение площадей k²',
+                cards: [
+                    {
+                        id: 'fc-sim-1',
+                        title: 'Три признака подобия треугольников',
+                        sub: 'Подобие треугольников · Геометрия',
+                        diagramSvg: `<svg viewBox="0 0 180 96">
+                            <polygon points="18,80 74,80 40,26" fill="rgba(59,130,246,0.14)" stroke="#60A5FA" stroke-width="1.8"/>
+                            <polygon points="94,80 166,80 122,12" fill="rgba(249,115,22,0.14)" stroke="#FB923C" stroke-width="1.8"/>
+                            <text x="10" y="89" font-size="9.5" font-weight="bold" fill="#60A5FA">A</text>
+                            <text x="36" y="21" font-size="9.5" font-weight="bold" fill="#60A5FA">B</text>
+                            <text x="74" y="89" font-size="9.5" font-weight="bold" fill="#60A5FA">C</text>
+                            <text x="86" y="89" font-size="9.5" font-weight="bold" fill="#FB923C">A₁</text>
+                            <text x="118" y="9" font-size="9.5" font-weight="bold" fill="#FB923C">B₁</text>
+                            <text x="166" y="89" font-size="9.5" font-weight="bold" fill="#FB923C">C₁</text>
+                        </svg>`,
+                        notationLegend: [
+                            { sym: '∠A = ∠A₁, ∠B = ∠B₁', desc: '1-й признак: два угла одного треугольника равны двум углам другого' },
+                            { sym: 'AB/A₁B₁ = AC/A₁C₁ и ∠A', desc: '2-й признак: две стороны пропорциональны и углы между ними равны' },
+                            { sym: 'a/a₁ = b/b₁ = c/c₁', desc: '3-й признак: три стороны одного треугольника пропорциональны трём сторонам другого' }
+                        ],
+                        formula: `$$1)\\; \\angle A = \\angle A_1,\\; \\angle B = \\angle B_1 \\quad (\\text{по двум углам})$$
+                                  $$2)\\; \\frac{AB}{A_1B_1} = \\frac{AC}{A_1C_1},\\; \\angle A = \\angle A_1; \\quad 3)\\; \\frac{AB}{A_1B_1} = \\frac{BC}{B_1C_1} = \\frac{AC}{A_1C_1}$$`
+                    },
+                    {
+                        id: 'fc-sim-2',
+                        title: 'Коэффициент подобия, периметры и площади',
+                        sub: 'Свойства подобных фигур · Геометрия',
+                        diagramSvg: `<svg viewBox="0 0 180 96">
+                            <polygon points="20,78 68,78 38,34" fill="rgba(59,130,246,0.14)" stroke="#60A5FA" stroke-width="1.8"/>
+                            <polygon points="88,78 160,78 116,14" fill="rgba(249,115,22,0.14)" stroke="#FB923C" stroke-width="1.8"/>
+                            <text x="38" y="67" font-size="9.5" font-weight="bold" fill="#93C5FD">S₁</text>
+                            <text x="112" y="64" font-size="9.5" font-weight="bold" fill="#FDBA74">S₂ = k²S₁</text>
+                            <text x="142" y="46" font-size="9.5" font-weight="bold" fill="#F4F2ED">ka</text>
+                        </svg>`,
+                        notationLegend: [
+                            { sym: 'k', desc: 'коэффициент подобия — отношение сходственных сторон ($k = \\frac{a_1}{a}$)' },
+                            { sym: 'P, P₁ и h, h₁', desc: 'периметры, высоты, медианы и биссектрисы относятся в первой степени: $\\frac{P_1}{P} = k$' },
+                            { sym: 'S / S₁ = k²', desc: 'площади подобных треугольников относятся как квадрат коэффициента подобия' }
+                        ],
+                        formula: `$$\\frac{a}{a_1} = \\frac{b}{b_1} = \\frac{c}{c_1} = \\frac{P}{P_1} = \\frac{h}{h_1} = k$$
+                                  $$\\frac{S}{S_1} = k^2$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>📐 <strong>Линейные элементы относятся как $k$, а площади — как $k^2$!</strong> Если стороны увеличили в $3$ раза ($k = 3$), то периметр вырос в $3$ раза, а площадь — в $3^2 = 9$ раз.</p><p class="mt-2">🔍 Чаще всего в задачах срабатывает <strong>1-й признак (по двум углам)</strong>: вертикальные углы, накрест лежащие при параллельных прямых или общий угол.</p>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Найдите пару равных углов (общий угол, вертикальные или соответственные при параллельных прямых) и докажите подобие.</li><li>Аккуратно запишите соответственные стороны против равных углов и найдите коэффициент $k$.</li><li>Для нахождения сторон умножайте/делите на $k$, для нахождения площадей — на $k^2$.</li></ol>`,
+                    svgDiagram: `
+                        <div class="p-4 rounded-2xl bg-[#161920] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-around gap-6">
+                            <svg viewBox="0 0 220 155" class="w-48 h-36">
+                                <polygon points="20,130 95,130 50,55" fill="rgba(59,130,246,0.14)" stroke="#3B82F6" stroke-width="2"/>
+                                <polygon points="115,130 205,130 151,40" fill="rgba(249,115,22,0.14)" stroke="#F97316" stroke-width="2"/>
+                                <text x="12" y="143" font-size="10" font-weight="bold" fill="#60A5FA">A</text>
+                                <text x="95" y="143" font-size="10" font-weight="bold" fill="#60A5FA">C</text>
+                                <text x="46" y="48" font-size="10" font-weight="bold" fill="#60A5FA">B</text>
+                                <text x="108" y="143" font-size="10" font-weight="bold" fill="#FB923C">A₁</text>
+                                <text x="205" y="143" font-size="10" font-weight="bold" fill="#FB923C">C₁</text>
+                                <text x="147" y="33" font-size="10" font-weight="bold" fill="#FB923C">B₁</text>
+                                <text x="42" y="112" font-size="11" font-weight="bold" fill="#93C5FD">S₁</text>
+                                <text x="144" y="108" font-size="11" font-weight="bold" fill="#FDBA74">S₂ = k²S₁</text>
+                            </svg>
+                            <div class="text-xs sm:text-sm space-y-1.5 max-w-xs text-[var(--ink-muted)]">
+                                <p class="font-bold text-[var(--ink-main)]">Чертёж к подобию треугольников:</p>
+                                <p>Если $\\triangle ABC \\sim \\triangle A_1B_1C_1$ с коэффициентом $k$, то $A_1B_1 = k \\cdot AB$, а площадь $S_2 = k^2 \\cdot S_1$.</p>
+                            </div>
+                        </div>
+                    `,
+                    example: {
+                        q: 'Треугольники подобны с коэффициентом $k = 2{,}5$. Площадь меньшего равна $12$. Найдите площадь большего.',
+                        a: 'Отношение площадей равно $k^2 = (2{,}5)^2 = 6{,}25$.<br>Площадь большего треугольника: $S_2 = 12 \\cdot 6{,}25 = \\mathbf{75}$.'
+                    }
+                }
+            },
+            {
+                id: 'geo-triangle-area',
+                section: 'geometry',
+                order: 4,
+                title: 'Формулы площадей треугольников',
+                subtitle: 'Через основание и высоту, две стороны и синус угла, формула Герона, через r и R',
+                cards: [
+                    {
+                        id: 'fc-area-1',
+                        title: 'Базовые и частные формулы площади',
+                        sub: 'Площадь треугольника · Геометрия',
+                        diagramSvg: `<svg viewBox="0 0 180 96">
+                            <polygon points="22,80 158,80 98,16" fill="rgba(59,130,246,0.14)" stroke="#60A5FA" stroke-width="1.8"/>
+                            <line x1="98" y1="16" x2="98" y2="80" stroke="#F97316" stroke-width="1.8" stroke-dasharray="3 2"/>
+                            <polyline points="98,72 106,72 106,80" fill="none" stroke="#F97316" stroke-width="1.3"/>
+                            <text x="86" y="92" font-size="9.5" font-weight="bold" fill="#60A5FA">a</text>
+                            <text x="102" y="50" font-size="9.5" font-weight="bold" fill="#FB923C">hₐ</text>
+                            <text x="48" y="48" font-size="9.5" font-weight="bold" fill="#93C5FD">b</text>
+                            <text x="38" y="75" font-size="9.5" font-weight="bold" fill="#34D399">γ</text>
+                        </svg>`,
+                        notationLegend: [
+                            { sym: 'a, hₐ', desc: 'сторона треугольника $a$ и высота $h_a$, опущенная на эту сторону под углом $90^\\circ$' },
+                            { sym: 'a, b, γ', desc: 'две смежные стороны $a$, $b$ и угол $\\gamma$ между ними ($S = \\frac{1}{2}ab\\sin\\gamma$)' },
+                            { sym: 'S_прям., S_равн.', desc: 'для катетов $a, b$: $\\frac{1}{2}ab$; для равностороннего со стороной $a$: $\\frac{a^2\\sqrt{3}}{4}$' }
+                        ],
+                        formula: `$$S = \\frac{1}{2} a h_a, \\quad S = \\frac{1}{2} ab \\sin\\gamma$$
+                                  $$S_{\\text{прям.}} = \\frac{1}{2} ab, \\quad S_{\\text{равн.}} = \\frac{a^2\\sqrt{3}}{4}$$`
+                    },
+                    {
+                        id: 'fc-area-2',
+                        title: 'Формула Герона и формулы через радиусы r, R',
+                        sub: 'Полупериметр p = (a+b+c)/2 · Геометрия',
+                        diagramSvg: `<svg viewBox="0 0 180 96">
+                            <circle cx="90" cy="52" r="36" fill="none" stroke="#34D399" stroke-width="1.3" stroke-dasharray="3 2"/>
+                            <polygon points="90,16 122,72 58,72" fill="rgba(59,130,246,0.12)" stroke="#60A5FA" stroke-width="1.8"/>
+                            <circle cx="90" cy="54" r="14" fill="none" stroke="#F97316" stroke-width="1.4"/>
+                            <line x1="90" y1="54" x2="90" y2="72" stroke="#F97316" stroke-width="1.6"/>
+                            <text x="52" y="45" font-size="9.5" font-weight="bold" fill="#93C5FD">b</text>
+                            <text x="114" y="45" font-size="9.5" font-weight="bold" fill="#93C5FD">a</text>
+                            <text x="86" y="84" font-size="9.5" font-weight="bold" fill="#93C5FD">c</text>
+                            <text x="93" y="65" font-size="9" font-weight="bold" fill="#FB923C">r</text>
+                        </svg>`,
+                        notationLegend: [
+                            { sym: 'a, b, c и p', desc: 'длины всех трёх сторон треугольника и его полупериметр $p = \\frac{a + b + c}{2}$' },
+                            { sym: 'r', desc: 'радиус вписанной окружности (центр — точка пересечения биссектрис; $S = p \\cdot r$)' },
+                            { sym: 'R', desc: 'радиус описанной окружности (центр — точка пересечения серединных перпендикуляров; $S = \\frac{abc}{4R}$)' }
+                        ],
+                        formula: `$$S = \\sqrt{p(p-a)(p-b)(p-c)}, \\quad p = \\frac{a+b+c}{2}$$
+                                  $$S = p \\cdot r, \\quad S = \\frac{abc}{4R}$$`
+                    }
+                ],
+                course: {
+                    cheatSheet: `<p>🎯 <strong>Выбор формулы по условию задачи:</strong></p><ul class="list-disc pl-5 mt-1.5 space-y-1"><li>Даны основание и высота $\\to S = \\frac{1}{2} a h_a$.</li><li>Даны две стороны и угол между ними $\\to S = \\frac{1}{2} ab \\sin\\gamma$.</li><li>Даны все три стороны $\\to$ формула Герона.</li><li>Нужно найти радиус вписанной окружности $\\to r = \\frac{S}{p}$.</li></ul>`,
+                    algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Выпишите известные элементы треугольника (стороны, высоту, угол или радиусы).</li><li>Подберите формулу, в которой все величины, кроме искомой, известны.</li><li>В задачах на высоту или радиус $r$ вычислите площадь $S$ двумя способами и приравняйте.</li></ol>`,
+                    svgDiagram: `
+                        <div class="p-4 rounded-2xl bg-[#161920] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-around gap-6">
+                            <svg viewBox="0 0 210 155" class="w-44 h-36">
+                                <polygon points="25,130 185,130 115,32" fill="rgba(37,99,235,0.14)" stroke="#3B82F6" stroke-width="2"/>
+                                <line x1="115" y1="32" x2="115" y2="130" stroke="#F97316" stroke-width="2" stroke-dasharray="4 3"/>
+                                <polyline points="115,120 125,120 125,130" fill="none" stroke="#F97316" stroke-width="1.5"/>
+                                <text x="102" y="146" font-size="11" font-weight="bold" fill="#60A5FA">a</text>
+                                <text x="120" y="86" font-size="11" font-weight="bold" fill="#FB923C">hₐ</text>
+                                <text x="58" y="76" font-size="11" font-weight="bold" fill="#9CA3AF">b</text>
+                                <text x="46" y="122" font-size="11" font-weight="bold" fill="#34D399">γ</text>
+                            </svg>
+                            <div class="text-xs sm:text-sm space-y-1.5 max-w-xs text-[var(--ink-muted)]">
+                                <p class="font-bold text-[var(--ink-main)]">Чертёж к площади треугольника:</p>
+                                <p>Площадь равна половине произведения стороны $a$ на высоту $h_a$, проведённую к ней, или $\\frac{1}{2}ab\\sin\\gamma$.</p>
+                            </div>
+                        </div>
+                    `,
+                    example: {
+                        q: 'Найдите площадь треугольника со сторонами $8$ и $5\\sqrt{2}$ и углом $45^\\circ$ между ними.',
+                        a: '$S = \\frac{1}{2} \\cdot 8 \\cdot 5\\sqrt{2} \\cdot \\sin 45^\\circ = 20\\sqrt{2} \\cdot \\frac{\\sqrt{2}}{2} = \\mathbf{20}$.'
                     }
                 }
             }
@@ -1207,6 +1818,90 @@
                 options: ['16π', '8π', '4π', '32π'],
                 correct: '16π',
                 explanation: 'Площадь круга $S = \\pi R^2 = \\pi \\cdot 4^2 = \\mathbf{16\\pi}$.'
+            },
+            {
+                id: 'task-21', topicId: 'alg-power-func', section: 'algebra', part: 'Часть А', type: 'choice',
+                question: 'Какое из перечисленных чисел входит в область определения функции $y = (x - 5)^{-\\frac{1}{2}}$?',
+                options: ['6', '5', '4', '0'],
+                correct: '6',
+                explanation: 'Так как показатель $-\\frac{1}{2}$ отрицательный и дробный, основание должно быть строго больше нуля: $x - 5 > 0 \\implies x > 5$. Из предложенных чисел подходит только <strong>$6$</strong>.'
+            },
+            {
+                id: 'task-22', topicId: 'alg-power-func', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Найдите значение степенной функции $f(x) = x^{-2}$ в точке $x_0 = 0{,}5$.',
+                placeholder: 'Введите число...',
+                correct: '4',
+                explanation: '$f(0{,}5) = (0{,}5)^{-2} = \\left(\\frac{1}{2}\\right)^{-2} = 2^2 = \\mathbf{4}$.'
+            },
+            {
+                id: 'task-23', topicId: 'alg-log-def', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Вычислите: $5^{1 + \\log_5 3}$.',
+                placeholder: 'Введите число...',
+                correct: '15',
+                explanation: 'Используем свойство степеней и основное логарифмическое тождество: $5^{1 + \\log_5 3} = 5^1 \\cdot 5^{\\log_5 3} = 5 \\cdot 3 = \\mathbf{15}$.'
+            },
+            {
+                id: 'task-24', topicId: 'alg-log-def', section: 'algebra', part: 'Часть А', type: 'choice',
+                question: 'Чему равно значение выражения $\\log_3 81 - \\lg 100$?',
+                options: ['2', '4', '6', '1'],
+                correct: '2',
+                explanation: '$\\log_3 81 = \\log_3(3^4) = 4$, а $\\lg 100 = \\log_{10}(10^2) = 2$. Разность равна $4 - 2 = \\mathbf{2}$.'
+            },
+            {
+                id: 'task-25', topicId: 'alg-exp-func', section: 'algebra', part: 'Часть B', type: 'input',
+                question: 'Решите показательное уравнение: $2^{3x - 5} = 16$.',
+                placeholder: 'Введите x...',
+                correct: '3',
+                explanation: 'Представим $16 = 2^4$. Получаем $3x - 5 = 4 \\implies 3x = 9 \\implies x = \\mathbf{3}$.'
+            },
+            {
+                id: 'task-26', topicId: 'alg-exp-func', section: 'algebra', part: 'Часть А', type: 'choice',
+                question: 'Решите показательное неравенство: $(0{,}5)^x > 0{,}25$.',
+                options: ['(-∞; 2)', '(2; +∞)', '(-∞; 0,5)', '[2; +∞)'],
+                correct: '(-∞; 2)',
+                explanation: '$0{,}25 = (0{,}5)^2$. Так как основание $0 < 0{,}5 < 1$, при переходе к показателям знак неравенства меняется: $x < 2$, то есть <strong>$(-\\infty; 2)$</strong>.'
+            },
+            {
+                id: 'task-27', topicId: 'geo-thales', section: 'geometry', part: 'Часть B', type: 'input',
+                question: 'Параллельные прямые пересекают стороны угла в точках $A, B$ и $A_1, B_1$. Найдите $A_1B_1$, если $OA = 4$, $AB = 10$, $OA_1 = 6$.',
+                placeholder: 'Введите длину...',
+                correct: '15',
+                explanation: 'По обобщённой теореме Фалеса $\\frac{OA}{AB} = \\frac{OA_1}{A_1B_1} \\implies \\frac{4}{10} = \\frac{6}{A_1B_1} \\implies A_1B_1 = \\frac{60}{4} = \\mathbf{15}$.'
+            },
+            {
+                id: 'task-28', topicId: 'geo-thales', section: 'geometry', part: 'Часть А', type: 'choice',
+                question: 'Основания трапеции равны $10$ и $18$. Чему равна средняя линия этой трапеции?',
+                options: ['14', '8', '28', '12'],
+                correct: '14',
+                explanation: 'Средняя линия трапеции равна полусумме оснований: $MN = \\frac{10 + 18}{2} = \\mathbf{14}$.'
+            },
+            {
+                id: 'task-29', topicId: 'geo-similarity', section: 'geometry', part: 'Часть B', type: 'input',
+                question: 'Площади двух подобных треугольников равны $16$ и $36$. Найдите периметр большего треугольника, если периметр меньшего равен $20$.',
+                placeholder: 'Введите периметр...',
+                correct: '30',
+                explanation: 'Отношение площадей $k^2 = \\frac{36}{16} = \\frac{9}{4} \\implies k = \\frac{3}{2} = 1{,}5$. Периметры относятся как $k$: $P_2 = 20 \\cdot 1{,}5 = \\mathbf{30}$.'
+            },
+            {
+                id: 'task-30', topicId: 'geo-similarity', section: 'geometry', part: 'Часть А', type: 'choice',
+                question: 'Во сколько раз увеличится площадь треугольника, если все его стороны увеличить в $3$ раза?',
+                options: ['В 9 раз', 'В 3 раза', 'В 6 раз', 'В 27 раз'],
+                correct: 'В 9 раз',
+                explanation: 'Коэффициент подобия $k = 3$, а отношение площадей подобных фигур равно $k^2 = 3^2 = \\mathbf{9}$.'
+            },
+            {
+                id: 'task-31', topicId: 'geo-triangle-area', section: 'geometry', part: 'Часть B', type: 'input',
+                question: 'Стороны треугольника равны $13$, $14$ и $15$. Найдите площадь этого треугольника по формуле Герона.',
+                placeholder: 'Введите площадь...',
+                correct: '84',
+                explanation: 'Полупериметр $p = \\frac{13 + 14 + 15}{2} = 21$. Тогда $S = \\sqrt{21 \\cdot (21 - 13) \\cdot (21 - 14) \\cdot (21 - 15)} = \\sqrt{21 \\cdot 8 \\cdot 7 \\cdot 6} = \\sqrt{7056} = \\mathbf{84}$.'
+            },
+            {
+                id: 'task-32', topicId: 'geo-triangle-area', section: 'geometry', part: 'Часть А', type: 'choice',
+                question: 'Две стороны треугольника равны $6$ и $8$, а угол между ними равен $30^\\circ$. Найдите площадь треугольника.',
+                options: ['12', '24', '48', '12√3'],
+                correct: '12',
+                explanation: '$S = \\frac{1}{2} ab \\sin 30^\\circ = \\frac{1}{2} \\cdot 6 \\cdot 8 \\cdot \\frac{1}{2} = \\mathbf{12}$.'
             }
         ];
 
@@ -1268,6 +1963,16 @@
                 xpPill.classList.remove('xp-pulse');
                 void xpPill.offsetWidth;
                 xpPill.classList.add('xp-pulse');
+            }
+        }
+
+        function safeCreateIcons(root) {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons(root ? { root } : undefined);
+                }
+            } catch (err) {
+                console.warn('Lucide icons rendering skipped:', err);
             }
         }
 
@@ -1382,7 +2087,7 @@
 
         function refreshUI(container) {
             if (container) renderMathIn(container);
-            lucide.createIcons();
+            safeCreateIcons(container);
             updateGlobalCounters();
             if (container) initScrollReveal(container);
         }
@@ -1574,7 +2279,7 @@
                         </div>
 
                         <p class="reveal-text text-xs text-[var(--ink-muted)] pt-1">
-                            <strong class="text-[var(--ink-main)] font-semibold">Строго по разделам:</strong> в алгебре — 15 тем, в геометрии — «Окружность и круг». Клавиши <span class="font-mono">1–6</span> переключают разделы.
+                            <strong class="text-[var(--ink-main)] font-semibold">Строго по разделам:</strong> в алгебре — 18 тем, в геометрии — 4 темы. Клавиши <span class="font-mono">1–6</span> переключают разделы.
                         </p>
                     </div>
 
@@ -1624,7 +2329,9 @@
                             <div class="text-xs text-[var(--ink-muted)] mt-1.5">Не прерывайте серию занятий</div>
                         </div>
                         <div class="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center text-[#F97316]">
-                            <i data-lucide="flame" class="w-4 h-4 fill-[#F97316]/25"></i>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="rgba(249, 115, 22, 0.25)" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                            </svg>
                         </div>
                     </div>
 
@@ -1689,8 +2396,8 @@
             const dotColor = isAlgebra ? 'bg-[#2563EB]' : 'bg-[#F97316]';
             const titleText = isAlgebra ? 'Алгебра' : 'Геометрия';
             const descText = isAlgebra
-                ? '15 тем алгебры: тригонометрия, степени и корни, иррациональные уравнения, производные, функции и сдвиги, неравенства, системы и ФСУ.'
-                : 'Раздел «Окружность и круг»: длина окружности, площадь круга и сектора, уравнение окружности, углы, касательные и хорды.';
+                ? '18 тем алгебры: тригонометрия, степени и степенная функция, корни, иррациональные уравнения, логарифмы, показательная функция, производные, графики, неравенства, системы и ФСУ.'
+                : '4 темы геометрии: окружность и круг, теорема Фалеса, признаки подобия треугольников и формулы площадей треугольников.';
 
             const cardsHTML = sectionTopics.length
                 ? sectionTopics.map((topic, idx) => {
@@ -1841,30 +2548,37 @@
                     const dotColor = isAlgebra ? 'bg-[#2563EB]' : 'bg-[#F97316]';
                     const cardBorder = isLearned ? 'border-emerald-500/60' : 'border-[#2A2F3B]';
                     const colStagger = (index % 3) * 50;
+                    const hasGeometryDiagram = !isAlgebra && card.diagramSvg;
 
                     return `
-                        <div id="flip-wrap-${card.id}" class="scroll-reveal flip-perspective h-64 flip-card ${isFlipped ? 'is-flipped' : ''}" style="--reveal-delay: ${colStagger}ms">
+                        <div id="flip-wrap-${card.id}" class="scroll-reveal flip-perspective ${hasGeometryDiagram ? 'h-72' : 'h-64'} flip-card ${isFlipped ? 'is-flipped' : ''}" style="--reveal-delay: ${colStagger}ms">
                             <div class="flip-inner">
-                                <div onclick="flipCard('${card.id}')" class="flip-face cursor-pointer bg-gradient-to-br from-[#1E232E] via-[#1C2029] to-[#241E1A] border ${cardBorder} p-5 flex flex-col justify-between transition-shadow hover:shadow-md">
+                                <div onclick="triggerCardDoubleFlipAndOpen('${card.id}', '${topic.id}')" class="flip-face cursor-pointer bg-gradient-to-br from-[#1E232E] via-[#1C2029] to-[#241E1A] border ${cardBorder} p-4 sm:p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:border-blue-400/50">
                                     <div class="flex items-center justify-between gap-2">
                                         ${isLearned
                                             ? `<span class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ВЫУЧЕНО</span>`
                                             : `<span class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)]"><span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>ТЕМА · ${isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ'}</span>`
                                         }
+                                        <span class="text-[10px] font-semibold text-blue-400/90 inline-flex items-center gap-1">
+                                            <i data-lucide="maximize-2" class="w-3 h-3"></i> Открыть
+                                        </span>
                                     </div>
 
                                     <div class="reveal-text my-auto py-1">
-                                        <h3 class="font-editorial text-[26px] leading-[1.08] font-semibold text-[var(--ink-main)]">
+                                        <h3 class="font-editorial text-[24px] sm:text-[26px] leading-[1.06] font-semibold text-[var(--ink-main)]">
                                             ${card.title}
                                         </h3>
-                                        <p class="text-xs text-[var(--ink-muted)] mt-2">
+                                        <p class="text-[11.5px] text-[var(--ink-muted)] mt-1.5">
                                             ${card.sub}
                                         </p>
+                                        ${hasGeometryDiagram ? `<div class="geo-card-svg-preview mt-2.5">${card.diagramSvg}</div>` : ''}
                                     </div>
 
                                     <div class="text-[11px] text-[var(--ink-muted)]/85 flex items-center justify-between pt-2 border-t border-[var(--border-hairline)]/70">
-                                        <span>Нажмите, чтобы открыть формулу</span>
-                                        <i data-lucide="rotate-cw" class="w-3.5 h-3.5 opacity-70"></i>
+                                        <span>${hasGeometryDiagram ? 'Нажмите для чертежа и разбора букв' : 'Нажмите для крупного разбора'}</span>
+                                        <button type="button" onclick="event.stopPropagation(); flipCard('${card.id}')" title="Быстрый переворот" class="p-1 rounded-md hover:bg-white/10 text-[var(--ink-muted)] hover:text-white transition-colors">
+                                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                                        </button>
                                     </div>
                                 </div>
 
@@ -1876,14 +2590,14 @@
                                         </span>
                                     </div>
 
-                                    <div class="card-formula-box my-auto py-2 text-center text-sm overflow-x-auto text-white">
+                                    <div class="card-formula-box my-auto py-1.5 text-center text-sm overflow-x-auto text-white">
                                         ${card.formula}
                                     </div>
 
                                     <div class="pt-2.5 border-t border-white/10 flex items-center gap-2">
-                                        <button onclick="event.stopPropagation(); openCourseModal('${topic.id}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#181A1F] text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5">
-                                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                                            <span>Повторить тему</span>
+                                        <button onclick="event.stopPropagation(); triggerCardDoubleFlipAndOpen('${card.id}', '${topic.id}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#181A1F] text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5">
+                                            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                                            <span>Развернуть</span>
                                         </button>
                                         <button onclick="event.stopPropagation(); markCardLearned('${card.id}')" class="py-2 px-3 rounded-xl ${isLearned ? 'bg-emerald-600 text-white' : 'bg-white/10 hover:bg-white/20 text-white'} text-xs font-bold transition-colors">
                                             ${isLearned ? '✓' : 'Помню'}
@@ -2773,12 +3487,167 @@
             };
             document.getElementById('course-modal').classList.remove('hidden');
             renderMathIn(modalBody);
-            lucide.createIcons();
+            safeCreateIcons(modalBody);
         }
 
         function closeCourseModal() {
             document.getElementById('course-modal').classList.add('hidden');
         }
+
+        let isCardSpinTransitioning = false;
+        let cardSpinTimeoutId = null;
+
+        // Запускает два плавных оборота (0->360° и 360->720°) с нарастающим приближением и мягким финишем
+        function triggerCardDoubleFlipAndOpen(cardId, topicId) {
+            if (isCardSpinTransitioning) return;
+            const wrap = document.getElementById(`flip-wrap-${cardId}`);
+            if (!wrap) {
+                openCardSpotlight(cardId, topicId);
+                return;
+            }
+
+            if (cardSpinTimeoutId) {
+                clearTimeout(cardSpinTimeoutId);
+                cardSpinTimeoutId = null;
+            }
+
+            isCardSpinTransitioning = true;
+            // Фиксируем видимое состояние .scroll-reveal, чтобы не конфликтовали opacity/transform/transition
+            wrap.classList.remove('is-flipped', 'exit-top', 'exit-bottom', 'is-double-flipping');
+            wrap.classList.add('is-visible');
+            wrap.style.setProperty('--reveal-delay', '0ms');
+            void wrap.offsetWidth;
+            wrap.classList.add('is-double-flipping');
+
+            cardSpinTimeoutId = setTimeout(() => {
+                wrap.classList.remove('is-double-flipping');
+                isCardSpinTransitioning = false;
+                cardSpinTimeoutId = null;
+                openCardSpotlight(cardId, topicId);
+            }, 850);
+        }
+
+        function openCardSpotlight(cardId, topicId) {
+            const topic = TOPICS.find(t => t.id === topicId) || TOPICS.find(t => t.cards.some(c => c.id === cardId));
+            const card = topic ? topic.cards.find(c => c.id === cardId) : null;
+            if (!topic || !card) return;
+
+            const isAlgebra = topic.section === 'algebra';
+            const isLearned = appState.learnedCards.includes(card.id);
+
+            const secBadge = document.getElementById('spotlight-section-badge');
+            secBadge.textContent = isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ';
+            secBadge.className = isAlgebra
+                ? 'text-[10.5px] font-bold uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300'
+                : 'text-[10.5px] font-bold uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-300';
+
+            document.getElementById('spotlight-topic-label').textContent = `Тема ${topic.order}: ${topic.title}`;
+            document.getElementById('spotlight-card-title').textContent = card.title;
+
+            const learnedBadge = document.getElementById('spotlight-learned-badge');
+            learnedBadge.classList.toggle('hidden', !isLearned);
+
+            const learnedBtnText = document.getElementById('spotlight-learned-btn-text');
+            learnedBtnText.textContent = isLearned ? 'Выучено (нажмите, чтобы снять)' : 'Отметить как выученную';
+
+            const legendItems = Array.isArray(card.notationLegend) && card.notationLegend.length
+                ? card.notationLegend.map(item => `
+                    <div class="p-3 rounded-xl bg-[#111318] border border-[var(--border-hairline)] flex items-start gap-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 font-mono text-xs font-bold shrink-0">${item.sym}</span>
+                        <div class="text-xs sm:text-sm text-[var(--ink-main)]/90 leading-relaxed">${item.desc}</div>
+                    </div>
+                `).join('')
+                : `<div class="p-3.5 rounded-xl bg-[#111318] border border-[var(--border-hairline)] text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">${card.sub}</div>`;
+
+            const visualBlock = card.diagramSvg
+                ? `
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="p-5 rounded-2xl bg-[#111318] border border-[var(--border-hairline)]">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[10.5px] font-bold uppercase tracking-[0.13em] text-orange-400">ЧЕРТЁЖ · ОТКУДА БЕРУТСЯ БУКВЫ И ОТРЕЗКИ</span>
+                                <span class="text-[11px] text-[var(--ink-muted)]">Наглядная схема</span>
+                            </div>
+                            <div class="spotlight-diagram-stage py-2">
+                                ${card.diagramSvg}
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-[#1C2029] border border-[var(--border-hairline)] space-y-2.5">
+                            <div class="text-[10.5px] font-bold uppercase tracking-[0.13em] text-[var(--ink-muted)]">ОБОЗНАЧЕНИЯ НА ЧЕРТЕЖЕ</div>
+                            <div class="space-y-2">
+                                ${legendItems}
+                            </div>
+                        </div>
+                    </div>
+                `
+                : `
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="p-5 rounded-2xl bg-[#111318] border border-[var(--border-hairline)] space-y-3">
+                            <div class="text-[10.5px] font-bold uppercase tracking-[0.13em] text-blue-400">О ЧЁМ КАРТОЧКА</div>
+                            <div class="font-editorial text-2xl font-semibold text-[var(--ink-main)]">${card.title}</div>
+                            <p class="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">${topic.subtitle}</p>
+                            <div class="pt-2 border-t border-[var(--border-hairline)] text-xs text-[var(--ink-muted)]">
+                                Подсказка: сверьте знак, область допустимых значений и перейдите к мини-курсу, чтобы разобрать пошаговый пример.
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+            const formulaColClass = card.diagramSvg ? 'lg:col-span-6' : 'lg:col-span-7';
+            const bodyEl = document.getElementById('spotlight-modal-body');
+            bodyEl.innerHTML = `
+                ${visualBlock}
+                <div class="${formulaColClass} space-y-4">
+                    <div class="p-5 sm:p-6 rounded-2xl bg-[#1C2029] border border-[var(--border-hairline)] space-y-3">
+                        <div class="text-[10.5px] font-bold uppercase tracking-[0.13em] text-amber-300">КЛЮЧЕВЫЕ ФОРМУЛЫ</div>
+                        <div class="card-formula-box py-3 px-2 rounded-xl bg-[#111318] border border-[var(--border-hairline)] text-center text-sm sm:text-base overflow-x-auto text-white">
+                            ${card.formula}
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-amber-950/20 border border-amber-700/35 space-y-2">
+                        <div class="text-[10.5px] font-bold uppercase tracking-[0.13em] text-amber-300">КРАТКАЯ ШПАРГАЛКА ПО ТЕМЕ</div>
+                        <div class="text-xs sm:text-sm text-amber-100/95 leading-relaxed">
+                            ${topic.course.cheatSheet}
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-[#1C2029] border border-[var(--border-hairline)] space-y-1.5">
+                        <div class="text-[10.5px] font-bold uppercase tracking-[0.13em] text-blue-400">ПРИМЕР РАЗБОРА</div>
+                        <div class="text-xs sm:text-sm font-semibold text-[var(--ink-main)]">${topic.course.example.q}</div>
+                        <div class="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">${topic.course.example.a}</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('spotlight-learned-btn').onclick = () => {
+                markCardLearned(card.id);
+                openCardSpotlight(card.id, topic.id);
+            };
+
+            document.getElementById('spotlight-course-btn').onclick = () => {
+                closeCardSpotlight();
+                openCourseModal(topic.id);
+            };
+
+            document.getElementById('spotlight-tasks-btn').onclick = () => {
+                closeCardSpotlight();
+                goToTasksForTopic(topic.section, topic.id);
+            };
+
+            const modal = document.getElementById('card-spotlight-modal');
+            modal.classList.remove('hidden');
+            renderMathIn(bodyEl);
+            safeCreateIcons(modal);
+        }
+
+        function closeCardSpotlight() {
+            document.getElementById('card-spotlight-modal').classList.add('hidden');
+        }
+
+        document.getElementById('card-spotlight-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'card-spotlight-modal') closeCardSpotlight();
+        });
 
         document.getElementById('course-modal').addEventListener('click', (e) => {
             if (e.target.id === 'course-modal') closeCourseModal();
@@ -2786,6 +3655,7 @@
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
+                closeCardSpotlight();
                 closeCourseModal();
                 return;
             }

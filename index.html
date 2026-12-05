@@ -3163,11 +3163,16 @@ function getVisibleCardsForCurrentFilter() {
                 ? sectionTopics
                 : sectionTopics.filter(t => t.id === appState.cardsTopic);
 
+           const q = appState.searchQuery.trim().toLowerCase();
             const cardsList = [];
             visibleTopics.forEach(topic => {
                 topic.cards.forEach(card => {
                     if (appState.onlyUnlearnedCards && appState.learnedCards.includes(card.id)) return;
                     if (appState.onlyFavoriteCards && !(appState.favoriteCards || []).includes(card.id)) return;
+                    if (q) {
+                        const hay = `${card.title} ${card.sub} ${card.formula} ${topic.title}`.toLowerCase();
+                        if (!hay.includes(q)) return;
+                    }
                     cardsList.push({ card, topic });
                 });
             });
@@ -3305,7 +3310,8 @@ function getVisibleCardsForCurrentFilter() {
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="startSprint()" class="px-4 py-2 rounded-full text-xs font-bold bg-amber-400 text-[#181A1F] hover:bg-amber-300 transition-colors inline-flex items-center gap-1.5">
+                         <input type="search" value="${appState.searchQuery.replace(/"/g, '&quot;')}" oninput="updateSearchQuery(this.value)" placeholder="Поиск карточки или темы..." class="px-4 py-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-medium text-[var(--ink-main)] focus:outline-none focus:border-blue-400 w-48 sm:w-56">
+                         <button onclick="startSprint()" class="px-4 py-2 rounded-full text-xs font-bold bg-amber-400 text-[#181A1F] hover:bg-amber-300 transition-colors inline-flex items-center gap-1.5">
                                 <i data-lucide="zap" class="w-3.5 h-3.5"></i>
                                 <span>Спринт 60с</span>
                             </button>

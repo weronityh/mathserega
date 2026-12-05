@@ -539,6 +539,10 @@
                     <span id="auth-btn-text">Войти</span>
                 </button>
 
+                <button onclick="openRefTableModal()" title="Таблица значений" class="h-9 px-3 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-main)] hover:border-blue-400/50 transition-colors">
+    <span>📐</span>
+    <span class="hidden sm:inline">Таблица</span>
+</button>
                 <button id="top-xp-pill" onclick="navigateTo('progress')" title="Опыт XP" class="h-9 px-3 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] flex items-center gap-1 text-xs font-bold text-blue-400 hover:border-blue-400/50 transition-colors">
                     <span id="top-xp-value">0</span>
                     <span class="text-[10px] uppercase opacity-75">XP</span>
@@ -624,6 +628,38 @@
         </div>
     </div>
 
+    <div id="ref-table-modal" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="modal-pop w-full max-w-2xl rounded-3xl bg-[var(--bg-card)] border border-[var(--border-hairline)] p-6 space-y-5 max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+            <h3 class="font-editorial text-3xl font-semibold text-[var(--ink-main)]">Карманная шпаргалка</h3>
+            <button onclick="document.getElementById('ref-table-modal').classList.add('hidden')" class="p-2 rounded-xl border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-white">✕</button>
+        </div>
+        <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-blue-400">Тригонометрия</div>
+            <div class="overflow-x-auto rounded-xl border border-[var(--border-hairline)] bg-[#161920]">
+                <table class="w-full text-xs text-center">
+                    <thead class="border-b border-[var(--border-hairline)] text-[var(--ink-muted)]">
+                        <tr><th class="p-2">α</th><th>0°</th><th>30° (π/6)</th><th>45° (π/4)</th><th>60° (π/3)</th><th>90° (π/2)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--border-hairline)]">
+                        <tr><td class="p-2 font-bold">sin α</td><td>0</td><td>1/2</td><td>√2/2</td><td>√3/2</td><td>1</td></tr>
+                        <tr><td class="p-2 font-bold">cos α</td><td>1</td><td>√3/2</td><td>√2/2</td><td>1/2</td><td>0</td></tr>
+                        <tr><td class="p-2 font-bold">tg α</td><td>0</td><td>1/√3</td><td>1</td><td>√3</td><td>—</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-orange-400">Квадраты и степени</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono bg-[#161920] p-3.5 rounded-xl border border-[var(--border-hairline)]">
+                <div>11² = 121</div><div>12² = 144</div><div>13² = 169</div>
+                <div>14² = 196</div><div>15² = 225</div><div>16² = 256</div>
+                <div>17² = 289</div><div>18² = 324</div><div>19² = 361</div>
+                <div>2⁵ = 32</div><div>2⁶ = 64</div><div>3⁴ = 81</div>
+            </div>
+        </div>
+    </div>
+</div>
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none transform translate-y-16 opacity-0 transition-all duration-300 bg-white text-[#181A1F] px-4 py-2.5 rounded-full shadow-lg text-xs font-bold flex items-center gap-2">
         <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
@@ -3749,6 +3785,9 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                                         <span id="task-status-${task.id}">
                                             ${isSolved ? `<span class="text-xs font-bold text-emerald-400">✓ Зачтено</span>` : (isFailed ? `<span class="text-xs font-bold text-rose-400">Ошибка</span>` : '')}
                                         </span>
+                                        <button onclick="showTaskHint('${task.id}')" class="text-xs font-semibold text-amber-400 hover:underline inline-flex items-center gap-1">
+    💡 Подсказка
+</button>
                                         <button onclick="openCourseModal('${task.topicId}')" class="text-xs font-semibold text-blue-400 hover:underline inline-flex items-center gap-1">
                                             <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Формула и разбор
                                         </button>
@@ -4679,6 +4718,22 @@ ${(() => {
             updateActiveNav();
             renderPage();
         });
+        function openRefTableModal() {
+            const m = document.getElementById('ref-table-modal');
+            if (m) m.classList.remove('hidden');
+        }
+
+        function showTaskHint(taskId) {
+            const task = findTaskById(taskId);
+            if (!task) return;
+            const topic = TOPICS.find(t => t.id === task.topicId);
+            const fb = document.getElementById(`task-fb-${task.id}`);
+            if (!fb || !topic) return;
+            fb.classList.remove('hidden');
+            fb.className = 'mt-4 p-4 rounded-xl border border-amber-500/40 bg-amber-950/20 text-[var(--ink-main)] text-xs sm:text-sm leading-relaxed';
+            fb.innerHTML = `<div class="font-bold text-amber-300 mb-1">💡 Подсказка (первый шаг):</div><div>${topic.course.cheatSheet}</div>`;
+            renderMathIn(fb);
+        }
     </script>
 </body>
 </html>

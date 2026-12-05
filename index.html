@@ -46,10 +46,10 @@
         :root {
             --bg-canvas: #181B22;
             --bg-sidebar: #1F232C;
-            --bg-card: #FFFFFF;
+            --bg-card: #F5F2EB;
             --ink-main: #111827;
             --ink-muted: #6B7280;
-            --border-hairline: #E5E7EB;
+            --border-hairline: #E5DEC9;
             --accent-blue: #4F46E5;
             --accent-coral: #F59E0B;
         }
@@ -3300,7 +3300,7 @@ function getVisibleCardsForCurrentFilter() {
                     return `
                         <div id="flip-wrap-${card.id}" class="scroll-reveal flip-perspective ${hasGeometryDiagram && !formulaFirst ? 'h-72' : 'h-64'} flip-card ${isFlipped ? 'is-flipped' : ''}" style="--reveal-delay: ${colStagger}ms">
                             <div class="flip-inner">
-                                <div onclick="triggerCardDoubleFlipAndOpen('${card.id}', '${topic.id}')" class="flip-face cursor-pointer bg-white shadow-xs border ${cardBorder} p-4 sm:p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:border-blue-400/50">
+                                <div onclick="triggerCardDoubleFlipAndOpen('${card.id}', '${topic.id}')" class="flip-face cursor-pointer bg-[#F5F2EB] shadow-xs border ${cardBorder} p-4 sm:p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:border-blue-400/50">
                                     <div class="flex items-center justify-between gap-2">
                                         ${isLearned
                                             ? `<span class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ВЫУЧЕНО</span>`

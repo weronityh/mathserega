@@ -44,21 +44,17 @@
 
     <style>
         :root {
-            --bg-canvas: #181B22;
-            --bg-sidebar: #1F232C;
-            --bg-card: #F5F2EB;
-            --ink-main: #111827;
-            --ink-muted: #6B7280;
-            --border-hairline: #E5DEC9;
-            --accent-blue: #4F46E5;
-            --accent-coral: #F59E0B;
+            --bg-canvas: #111318;
+            --bg-sidebar: #161920;
+            --bg-card: #222733;
+            --ink-main: #F4F2ED;
+            --ink-muted: #9CA3AF;
+            --border-hairline: #343B4D;
+            --accent-blue: #3B82F6;
+            --accent-coral: #F97316;
         }
 
         body {
-            #app-content > div > div:first-child h1,
-        #app-content > div > div:first-child p,
-        header, #left-sidebar { color: #F9FAFB; }
-        .editorial-card { color: #111827; }
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
             background-color: var(--bg-canvas);
             color: var(--ink-main);
@@ -604,7 +600,7 @@
                 <div class="pyramid-apex-dot"></div>
             </div>
         </div>
-        <div class="px-2.5 py-1 rounded-full bg-[#F3F4F6]/85 border border-[var(--border-hairline)] backdrop-blur-xs text-[9px] font-mono tracking-[0.14em] uppercase text-[var(--ink-muted)] flex items-center gap-1.5">
+        <div class="px-2.5 py-1 rounded-full bg-[#161920]/85 border border-[var(--border-hairline)] backdrop-blur-xs text-[9px] font-mono tracking-[0.14em] uppercase text-[var(--ink-muted)] flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-[#F97316]"></span>
             <span id="pyramid-angle-label">0°</span>
         </div>
@@ -613,7 +609,7 @@
     <!-- MINI-COURSE & CHEAT SHEET MODAL -->
     <div id="course-modal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
         <div class="modal-pop w-full max-w-4xl rounded-3xl bg-[var(--bg-card)] border border-[var(--border-hairline)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-            <div class="px-6 py-5 border-b border-[var(--border-hairline)] flex items-start justify-between gap-4 bg-[#F3F4F6]">
+            <div class="px-6 py-5 border-b border-[var(--border-hairline)] flex items-start justify-between gap-4 bg-[#161920]">
                 <div>
                     <div class="flex items-center gap-2 mb-1.5">
                         <span id="modal-badge" class="text-[10.5px] font-bold uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300">АЛГЕБРА</span>
@@ -628,7 +624,7 @@
 
             <div id="modal-body" class="p-6 overflow-y-auto space-y-6"></div>
 
-            <div class="px-6 py-4 border-t border-[var(--border-hairline)] bg-[#F3F4F6] flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="px-6 py-4 border-t border-[var(--border-hairline)] bg-[#161920] flex flex-col sm:flex-row items-center justify-between gap-3">
                 <button onclick="closeCourseModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] text-xs font-bold text-[var(--ink-main)] hover:bg-white/5 transition-colors">
                     Закрыть
                 </button>
@@ -648,7 +644,7 @@
         </div>
         <div class="space-y-2">
             <div class="text-[11px] font-bold uppercase tracking-wider text-blue-400">Тригонометрия</div>
-            <div class="overflow-x-auto rounded-xl border border-[var(--border-hairline)] bg-[#F3F4F6]">
+            <div class="overflow-x-auto rounded-xl border border-[var(--border-hairline)] bg-[#161920]">
                 <table class="w-full text-xs text-center">
                     <thead class="border-b border-[var(--border-hairline)] text-[var(--ink-muted)]">
                         <tr><th class="p-2">α</th><th>0°</th><th>30° (π/6)</th><th>45° (π/4)</th><th>60° (π/3)</th><th>90° (π/2)</th></tr>
@@ -663,7 +659,7 @@
         </div>
         <div class="space-y-2">
             <div class="text-[11px] font-bold uppercase tracking-wider text-orange-400">Квадраты и степени</div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono bg-[#F3F4F6] p-3.5 rounded-xl border border-[var(--border-hairline)]">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono bg-[#161920] p-3.5 rounded-xl border border-[var(--border-hairline)]">
                 <div>11² = 121</div><div>12² = 144</div><div>13² = 169</div>
                 <div>14² = 196</div><div>15² = 225</div><div>16² = 256</div>
                 <div>17² = 289</div><div>18² = 324</div><div>19² = 361</div>
@@ -680,7 +676,7 @@
 
     <!-- EXPANDED CARD SPOTLIGHT MODAL -->
     <div id="card-spotlight-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        <div class="card-spotlight-panel w-full max-w-5xl min-h-[56vh] max-h-[90vh] rounded-3xl bg-[#F3F4F6] border border-[#2F3647] shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col">
+        <div class="card-spotlight-panel w-full max-w-5xl min-h-[56vh] max-h-[90vh] rounded-3xl bg-[#161920] border border-[#2F3647] shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col">
             <div class="px-6 py-4 sm:px-8 sm:py-5 border-b border-[var(--border-hairline)] flex items-start justify-between gap-4 bg-[#111318]">
                 <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
@@ -1396,7 +1392,7 @@
                     cheatSheet: `<p>⭕ <strong>Площадь</strong> содержит $R^2$, а <strong>длина окружности</strong> $2\\pi R$ — первую степень $R$.</p><p class="mt-2">📐 Вписанный угол на диаметр равен $90^\\circ$. Радиус к точке касания всегда перпендикулярен касательной.</p>`,
                     algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Проведите радиусы в точки касания или концы хорд — часто образуется прямоугольный треугольник.</li><li>Свяжите центральный и вписанный углы через общую дугу.</li><li>Примените теорему Пифагора или свойства пропорциональных отрезков.</li></ol>`,
                     svgDiagram: `
-                        <div class="p-4 rounded-2xl bg-[#F3F4F6] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-around gap-6">
+                        <div class="p-4 rounded-2xl bg-[#161920] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-around gap-6">
                             <svg viewBox="0 0 180 170" class="w-40 h-40">
                                 <circle cx="90" cy="85" r="62" fill="none" stroke="#3B82F6" stroke-width="2"/>
                                 <path d="M 46 130 A 62 62 0 0 0 134 130" fill="none" stroke="#F97316" stroke-width="3.5"/>
@@ -1479,7 +1475,7 @@
                     cheatSheet: `<p>📏 <strong>Параллельные прямые «копируют» пропорцию:</strong> в каком отношении параллельные прямые делят одну сторону угла, в таком же отношении они делят и вторую его сторону.</p><p class="mt-2">✂️ Средняя линия треугольника параллельна основанию и равна его половине; средняя линия трапеции равна полусумме оснований.</p>`,
                     algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Найдите пучок параллельных прямых, пересекающих две стороны угла или треугольника.</li><li>Составьте пропорцию из соответствующих отрезков на одной и на другой стороне: $\\frac{AB}{BC} = \\frac{A_1B_1}{B_1C_1}$.</li><li>Выразите неизвестный отрезок через свойство пропорции.</li></ol>`,
                     svgDiagram: `
-                        <div class="p-4 rounded-2xl bg-[#F3F4F6] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-around gap-6">
+                        <div class="p-4 rounded-2xl bg-[#161920] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-around gap-6">
                             <svg viewBox="0 0 210 165" class="w-44 h-36">
                                 <line x1="25" y1="145" x2="175" y2="25" stroke="#9CA3AF" stroke-width="1.8"/>
                                 <line x1="25" y1="145" x2="195" y2="145" stroke="#9CA3AF" stroke-width="1.8"/>
@@ -1561,7 +1557,7 @@
                     cheatSheet: `<p>📐 <strong>Линейные элементы относятся как $k$, а площади — как $k^2$!</strong> Если стороны увеличили в $3$ раза ($k = 3$), то периметр вырос в $3$ раза, а площадь — в $3^2 = 9$ раз.</p><p class="mt-2">🔍 Чаще всего в задачах срабатывает <strong>1-й признак (по двум углам)</strong>: вертикальные углы, накрест лежащие при параллельных прямых или общий угол.</p>`,
                     algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Найдите пару равных углов (общий угол, вертикальные или соответственные при параллельных прямых) и докажите подобие.</li><li>Аккуратно запишите соответственные стороны против равных углов и найдите коэффициент $k$.</li><li>Для нахождения сторон умножайте/делите на $k$, для нахождения площадей — на $k^2$.</li></ol>`,
                     svgDiagram: `
-                        <div class="p-4 rounded-2xl bg-[#F3F4F6] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-around gap-6">
+                        <div class="p-4 rounded-2xl bg-[#161920] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-around gap-6">
                             <svg viewBox="0 0 220 155" class="w-48 h-36">
                                 <polygon points="20,130 95,130 50,55" fill="rgba(59,130,246,0.14)" stroke="#3B82F6" stroke-width="2"/>
                                 <polygon points="115,130 205,130 151,40" fill="rgba(249,115,22,0.14)" stroke="#F97316" stroke-width="2"/>
@@ -1641,7 +1637,7 @@
                     cheatSheet: `<p>🎯 <strong>Выбор формулы по условию задачи:</strong></p><ul class="list-disc pl-5 mt-1.5 space-y-1"><li>Даны основание и высота $\\to S = \\frac{1}{2} a h_a$.</li><li>Даны две стороны и угол между ними $\\to S = \\frac{1}{2} ab \\sin\\gamma$.</li><li>Даны все три стороны $\\to$ формула Герона.</li><li>Нужно найти радиус вписанной окружности $\\to r = \\frac{S}{p}$.</li></ul>`,
                     algorithm: `<ol class="list-decimal pl-5 space-y-1.5"><li>Выпишите известные элементы треугольника (стороны, высоту, угол или радиусы).</li><li>Подберите формулу, в которой все величины, кроме искомой, известны.</li><li>В задачах на высоту или радиус $r$ вычислите площадь $S$ двумя способами и приравняйте.</li></ol>`,
                     svgDiagram: `
-                        <div class="p-4 rounded-2xl bg-[#F3F4F6] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-around gap-6">
+                        <div class="p-4 rounded-2xl bg-[#161920] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-around gap-6">
                             <svg viewBox="0 0 210 155" class="w-44 h-36">
                                 <polygon points="25,130 185,130 115,32" fill="rgba(37,99,235,0.14)" stroke="#3B82F6" stroke-width="2"/>
                                 <line x1="115" y1="32" x2="115" y2="130" stroke="#F97316" stroke-width="2" stroke-dasharray="4 3"/>
@@ -2732,10 +2728,10 @@ case 'drill':
         function buildMobileQuickKeysHTML(inputId) {
             return `
                 <div class="flex md:hidden items-center gap-1.5 mt-2">
-                    <button type="button" onclick="insertMathChar('${inputId}', '-')" class="px-3 py-1.5 rounded-lg bg-[#F3F4F6] border border-[var(--border-hairline)] font-mono text-xs font-bold text-[var(--ink-main)]">−</button>
-                    <button type="button" onclick="insertMathChar('${inputId}', '/')" class="px-3 py-1.5 rounded-lg bg-[#F3F4F6] border border-[var(--border-hairline)] font-mono text-xs font-bold text-[var(--ink-main)]">/</button>
-                    <button type="button" onclick="insertMathChar('${inputId}', ',')" class="px-3 py-1.5 rounded-lg bg-[#F3F4F6] border border-[var(--border-hairline)] font-mono text-xs font-bold text-[var(--ink-main)]">,</button>
-                    <button type="button" onclick="clearMathInput('${inputId}')" class="px-2.5 py-1.5 rounded-lg bg-[#F3F4F6] border border-[var(--border-hairline)] text-[11px] text-[var(--ink-muted)]">Очистить</button>
+                    <button type="button" onclick="insertMathChar('${inputId}', '-')" class="px-3 py-1.5 rounded-lg bg-[#161920] border border-[var(--border-hairline)] font-mono text-xs font-bold text-[var(--ink-main)]">−</button>
+                    <button type="button" onclick="insertMathChar('${inputId}', '/')" class="px-3 py-1.5 rounded-lg bg-[#161920] border border-[var(--border-hairline)] font-mono text-xs font-bold text-[var(--ink-main)]">/</button>
+                    <button type="button" onclick="insertMathChar('${inputId}', ',')" class="px-3 py-1.5 rounded-lg bg-[#161920] border border-[var(--border-hairline)] font-mono text-xs font-bold text-[var(--ink-main)]">,</button>
+                    <button type="button" onclick="clearMathInput('${inputId}')" class="px-2.5 py-1.5 rounded-lg bg-[#161920] border border-[var(--border-hairline)] text-[11px] text-[var(--ink-muted)]">Очистить</button>
                 </div>
             `;
         }
@@ -3300,7 +3296,7 @@ function getVisibleCardsForCurrentFilter() {
                     return `
                         <div id="flip-wrap-${card.id}" class="scroll-reveal flip-perspective ${hasGeometryDiagram && !formulaFirst ? 'h-72' : 'h-64'} flip-card ${isFlipped ? 'is-flipped' : ''}" style="--reveal-delay: ${colStagger}ms">
                             <div class="flip-inner">
-                                <div onclick="triggerCardDoubleFlipAndOpen('${card.id}', '${topic.id}')" class="flip-face cursor-pointer bg-[#F5F2EB] shadow-xs border ${cardBorder} p-4 sm:p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:border-blue-400/50">
+                                <div onclick="triggerCardDoubleFlipAndOpen('${card.id}', '${topic.id}')" class="flip-face cursor-pointer bg-[#222733] shadow-xs border ${cardBorder} p-4 sm:p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:border-blue-400/50">
                                     <div class="flex items-center justify-between gap-2">
                                         ${isLearned
                                             ? `<span class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ВЫУЧЕНО</span>`
@@ -3586,13 +3582,13 @@ const topic = TOPICS.find(t => t.id === task.topicId);
             const controlsHTML = task.type === 'choice'
                 ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
                     ${task.options.map((opt, optIdx) => `
-                        <button onclick="submitExamAnswer('${task.id}', ${optIdx})" class="text-left px-4 py-3 rounded-xl border border-[var(--border-hairline)] bg-[#F3F4F6] hover:border-blue-400 text-xs sm:text-sm font-medium text-[var(--ink-main)] transition-all">
+                        <button onclick="submitExamAnswer('${task.id}', ${optIdx})" class="text-left px-4 py-3 rounded-xl border border-[var(--border-hairline)] bg-[#161920] hover:border-blue-400 text-xs sm:text-sm font-medium text-[var(--ink-main)] transition-all">
                             ${opt}
                         </button>
                     `).join('')}
                 </div>`
                 : `<div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 max-w-md">
-                    <input id="exam-ans-${task.id}" type="text" inputmode="decimal" onkeydown="if(event.key==='Enter') submitExamInput('${task.id}')" placeholder="${task.placeholder || 'Ответ...'}" class="font-mono flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[#F3F4F6] text-sm text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
+                    <input id="exam-ans-${task.id}" type="text" inputmode="decimal" onkeydown="if(event.key==='Enter') submitExamInput('${task.id}')" placeholder="${task.placeholder || 'Ответ...'}" class="font-mono flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[#161920] text-sm text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
                     <button onclick="submitExamInput('${task.id}')" class="px-5 py-2.5 rounded-xl bg-white text-[#181A1F] text-xs font-bold hover:opacity-90 transition-opacity">
                         Ответить
                     </button>
@@ -3776,13 +3772,13 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                         const inputOrOptions = task.type === 'choice'
                             ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
                                 ${task.options.map((opt, optIdx) => `
-                                    <button id="task-opt-${task.id}-${optIdx}" onclick="checkTaskChoice('${task.id}', ${optIdx})" class="task-opt-btn-${task.id} text-left px-4 py-3 rounded-xl border border-[var(--border-hairline)] bg-[#F3F4F6] hover:border-blue-400 text-xs sm:text-sm font-medium text-[var(--ink-main)] transition-all">
+                                    <button id="task-opt-${task.id}-${optIdx}" onclick="checkTaskChoice('${task.id}', ${optIdx})" class="task-opt-btn-${task.id} text-left px-4 py-3 rounded-xl border border-[var(--border-hairline)] bg-[#161920] hover:border-blue-400 text-xs sm:text-sm font-medium text-[var(--ink-main)] transition-all">
                                         ${opt}
                                     </button>
                                 `).join('')}
                             </div>`
                             : `<div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 max-w-md">
-                                <input id="task-ans-${task.id}" type="text" inputmode="decimal" onkeydown="if(event.key==='Enter') checkTaskInput('${task.id}')" placeholder="${task.placeholder || 'Ответ...'}" class="font-mono flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[#F3F4F6] text-sm text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
+                                <input id="task-ans-${task.id}" type="text" inputmode="decimal" onkeydown="if(event.key==='Enter') checkTaskInput('${task.id}')" placeholder="${task.placeholder || 'Ответ...'}" class="font-mono flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[#161920] text-sm text-[var(--ink-main)] focus:outline-none focus:border-blue-400">
                                 <button onclick="checkTaskInput('${task.id}')" class="px-5 py-2.5 rounded-xl bg-white text-[#181A1F] text-xs font-bold hover:opacity-90 transition-opacity">
                                     Проверить
                                 </button>
@@ -3998,7 +3994,7 @@ const topic = TOPICS.find(t => t.id === task.topicId);
             }
             document.querySelectorAll(`.task-opt-btn-${taskId}`).forEach(btn => {
                 btn.classList.remove('border-emerald-500', 'bg-emerald-950/40', 'border-rose-500', 'bg-rose-950/40');
-                btn.classList.add('border-[var(--border-hairline)]', 'bg-[#F3F4F6]');
+                btn.classList.add('border-[var(--border-hairline)]', 'bg-[#161920]');
             });
             const inp = document.getElementById(`task-ans-${taskId}`);
             if (inp) {
@@ -4015,19 +4011,19 @@ const topic = TOPICS.find(t => t.id === task.topicId);
 
             if (task.type === 'choice' && chosenOptIdx !== null) {
                 document.querySelectorAll(`.task-opt-btn-${task.id}`).forEach((btn, idx) => {
-                    btn.classList.remove('border-emerald-500', 'bg-emerald-950/40', 'border-rose-500', 'bg-rose-950/40', 'border-[var(--border-hairline)]', 'bg-[#F3F4F6]');
+                    btn.classList.remove('border-emerald-500', 'bg-emerald-950/40', 'border-rose-500', 'bg-rose-950/40', 'border-[var(--border-hairline)]', 'bg-[#161920]');
                     const optText = task.options[idx].trim().toLowerCase();
                     const isRightOpt = optText === task.correct.trim().toLowerCase();
                     if (isRightOpt && (ok || idx === chosenOptIdx || !ok)) {
                         if (isRightOpt) {
                             btn.classList.add('border-emerald-500', 'bg-emerald-950/40');
                         } else {
-                            btn.classList.add('border-[var(--border-hairline)]', 'bg-[#F3F4F6]');
+                            btn.classList.add('border-[var(--border-hairline)]', 'bg-[#161920]');
                         }
                     } else if (idx === chosenOptIdx && !ok) {
                         btn.classList.add('border-rose-500', 'bg-rose-950/40');
                     } else {
-                        btn.classList.add('border-[var(--border-hairline)]', 'bg-[#F3F4F6]');
+                        btn.classList.add('border-[var(--border-hairline)]', 'bg-[#161920]');
                     }
                 });
             }
@@ -4184,7 +4180,7 @@ const topic = TOPICS.find(t => t.id === task.topicId);
 
                     <div id="json-import-box" class="hidden editorial-card rounded-2xl p-4 space-y-3">
                         <div class="text-xs font-bold text-[var(--ink-main)]">Вставьте сохранённый JSON прогресса:</div>
-                        <textarea id="json-import-area" rows="3" placeholder='{"learnedCards":[],"solvedTasks":[]}' class="w-full p-3 rounded-xl border border-[var(--border-hairline)] bg-[#F3F4F6] font-mono text-xs text-[var(--ink-main)] focus:outline-none focus:border-blue-400"></textarea>
+                        <textarea id="json-import-area" rows="3" placeholder='{"learnedCards":[],"solvedTasks":[]}' class="w-full p-3 rounded-xl border border-[var(--border-hairline)] bg-[#161920] font-mono text-xs text-[var(--ink-main)] focus:outline-none focus:border-blue-400"></textarea>
                         <div class="flex items-center gap-2">
                             <button onclick="applyImportedProgress()" class="px-4 py-2 rounded-full bg-white text-[#181A1F] text-xs font-bold">
                                 Загрузить данные
@@ -4249,7 +4245,7 @@ ${(() => {
                                     <div class="text-[10.5px] font-bold tracking-[0.12em] uppercase text-[var(--ink-muted)] mb-3">ДОСТИЖЕНИЯ (${achievements.filter(a => a.unlocked).length} ИЗ ${achievements.length})</div>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                                         ${achievements.map(a => `
-                                            <div class="p-3 rounded-xl border ${a.unlocked ? 'border-emerald-500/45 bg-emerald-950/20' : 'border-[var(--border-hairline)] bg-[#F3F4F6] opacity-60'}">
+                                            <div class="p-3 rounded-xl border ${a.unlocked ? 'border-emerald-500/45 bg-emerald-950/20' : 'border-[var(--border-hairline)] bg-[#161920] opacity-60'}">
                                                 <div class="text-xs font-bold ${a.unlocked ? 'text-emerald-300' : 'text-[var(--ink-muted)]'}">${a.unlocked ? '🏆 ' : '🔒 '}${a.title}</div>
                                                 <div class="text-[11px] text-[var(--ink-muted)] mt-0.5">${a.desc}</div>
                                             </div>
@@ -4356,14 +4352,14 @@ ${(() => {
             document.getElementById('modal-title').textContent = topic.title;
 
             const formulasBlock = topic.cards.map(c => `
-                <div class="p-4 rounded-2xl bg-[#F3F4F6] border border-[var(--border-hairline)] overflow-x-auto">
+                <div class="p-4 rounded-2xl bg-[#161920] border border-[var(--border-hairline)] overflow-x-auto">
                     <div class="text-xs font-bold text-[var(--ink-muted)] mb-1">${c.title}</div>
                     <div class="text-[var(--ink-main)]">${c.formula}</div>
                 </div>
             `).join('');
 
             const reductionInteractiveHTML = topic.course.interactiveReduction ? `
-                <div class="p-5 rounded-2xl bg-[#F3F4F6] border border-blue-500/35 space-y-3">
+                <div class="p-5 rounded-2xl bg-[#161920] border border-blue-500/35 space-y-3">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-blue-300">ИНТЕРАКТИВНЫЙ РАЗБОР ЧЕТВЕРТИ И ЗНАКА</div>
                     <div class="flex flex-wrap gap-2">
                         ${REDUCTION_DRILLS.map((d, i) => `
@@ -4379,7 +4375,7 @@ ${(() => {
             ` : '';
 
             const graphShiftInteractiveHTML = topic.id === 'alg-functions' ? `
-                <div class="p-5 rounded-2xl bg-[#F3F4F6] border border-blue-500/35 space-y-4">
+                <div class="p-5 rounded-2xl bg-[#161920] border border-blue-500/35 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-blue-300">ЖИВОЙ ГРАФИК СДВИГОВ ПАРАБОЛЫ</span>
                         <span id="shift-formula-label" class="font-mono text-xs font-bold text-amber-300">y = x<sup>2</sup> · вершина (0; 0)</span>
@@ -4428,7 +4424,7 @@ ${(() => {
                 ${reductionInteractiveHTML}
                 ${graphShiftInteractiveHTML}
 
-                <div class="p-5 rounded-2xl bg-[#F3F4F6] border border-[var(--border-hairline)]">
+                <div class="p-5 rounded-2xl bg-[#161920] border border-[var(--border-hairline)]">
                     <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--ink-main)] mb-2.5">
                         <i data-lucide="compass" class="w-4 h-4 text-blue-400"></i>
                         <span>Алгоритм решения</span>
@@ -4849,7 +4845,7 @@ ${(() => {
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             ${drillState.shuffledOpts.map((opt, idx) => {
-                                let cls = 'border-[var(--border-hairline)] bg-[#F3F4F6] hover:border-blue-400';
+                                let cls = 'border-[var(--border-hairline)] bg-[#161920] hover:border-blue-400';
                                 if (drillState.chosen !== null) {
                                     if (opt.isRight) cls = 'border-emerald-500 bg-emerald-950/40';
                                     else if (idx === drillState.chosen) cls = 'border-rose-500 bg-rose-950/40';

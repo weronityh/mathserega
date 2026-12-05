@@ -610,7 +610,7 @@
 
     <!-- MINI-COURSE & CHEAT SHEET MODAL -->
     <div id="course-modal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        <div class="modal-pop w-full max-w-4xl rounded-3xl bg-[var(--bg-card)] border border-[var(--border-hairline)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+        <div class="modal-pop w-full max-w-4xl rounded-xl bg-[var(--bg-card)] border border-[var(--border-hairline)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             <div class="px-6 py-5 border-b border-[var(--border-hairline)] flex items-start justify-between gap-4 bg-[#161920]">
                 <div>
                     <div class="flex items-center gap-2 mb-1.5">
@@ -639,7 +639,7 @@
     </div>
 
     <div id="ref-table-modal" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="modal-pop w-full max-w-2xl rounded-3xl bg-[var(--bg-card)] border border-[var(--border-hairline)] p-6 space-y-5 max-h-[88vh] overflow-y-auto">
+    <div class="modal-pop w-full max-w-2xl rounded-xl bg-[var(--bg-card)] border border-[var(--border-hairline)] p-6 space-y-5 max-h-[88vh] overflow-y-auto">
         <div class="flex items-center justify-between">
             <h3 class="font-editorial text-3xl font-semibold text-[var(--ink-main)]">Карманная шпаргалка</h3>
             <button onclick="document.getElementById('ref-table-modal').classList.add('hidden')" class="p-2 rounded-xl border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-white">✕</button>
@@ -678,7 +678,7 @@
 
     <!-- EXPANDED CARD SPOTLIGHT MODAL -->
     <div id="card-spotlight-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        <div class="card-spotlight-panel w-full max-w-5xl min-h-[56vh] max-h-[90vh] rounded-3xl bg-[#161920] border border-[#2F3647] shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col">
+        <div class="card-spotlight-panel w-full max-w-5xl min-h-[56vh] max-h-[90vh] rounded-xl bg-[#161920] border border-[#2F3647] shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col">
             <div class="px-6 py-4 sm:px-8 sm:py-5 border-b border-[var(--border-hairline)] flex items-start justify-between gap-4 bg-[#111318]">
                 <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
@@ -2995,7 +2995,7 @@ case 'drill':
                             <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)] mb-1.5">
                                 — ${badgeText}
                             </div>
-                            <h1 class="font-editorial text-5xl sm:text-6xl font-medium text-[var(--ink-main)] leading-none">
+                            <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[var(--ink-main)] leading-none">
                                 ${titleText}
                             </h1>
                             <p class="text-sm text-[var(--ink-muted)] mt-3 max-w-2xl leading-relaxed">
@@ -3145,7 +3145,7 @@ case 'drill':
             if (sprintSession.finished) {
                 const acc = sprintSession.answered ? Math.round((sprintSession.correct / sprintSession.answered) * 100) : 0;
                 return `
-                    <div class="editorial-card rounded-3xl p-6 sm:p-8 space-y-5">
+                    <div class="editorial-card rounded-xl p-6 sm:p-8 space-y-5">
                         <span class="text-[11px] font-bold uppercase tracking-[0.12em] px-3 py-1 rounded-full bg-amber-500/15 text-amber-300">
                             СПРИНТ ЗАВЕРШЁН
                         </span>
@@ -3167,7 +3167,7 @@ case 'drill':
             const mult = Math.min(3, 1 + Math.floor(sprintSession.combo / 3));
 
             return `
-                <div class="editorial-card rounded-3xl p-6 sm:p-8 space-y-5 border-blue-500/30">
+                <div class="editorial-card rounded-xl p-6 sm:p-8 space-y-5 border-blue-500/30">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
                         <div class="flex items-center gap-2.5">
                             <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold uppercase tracking-wider">⚡ Спринт формул</span>
@@ -3353,7 +3353,7 @@ function getVisibleCardsForCurrentFilter() {
                                 <span class="w-4 h-[1px] bg-[var(--ink-muted)]/60"></span>
                                 <span>ПОВТОРЕНИЕ · ${learnedAllCount} ИЗ ${totalAllCards}</span>
                             </div>
-                            <h1 class="font-editorial text-5xl sm:text-6xl font-medium text-[var(--ink-main)] leading-none">Карточки формул</h1>
+                            <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[var(--ink-main)] leading-none">Карточки формул</h1>
                             <p class="text-sm text-[var(--ink-muted)] mt-3 max-w-2xl leading-relaxed">
                                 Нажмите на карточку для крупного разбора с примером, добавляйте сложные формулы в избранное ★ или запустите спринт на время.
                             </p>
@@ -3393,7 +3393,7 @@ function getVisibleCardsForCurrentFilter() {
                     <div class="hidden md:flex flex-wrap items-center gap-2">${filterChipsHTML}</div>
 
                     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                        <div class="xl:col-span-9 editorial-card rounded-3xl p-5 sm:p-6">
+                        <div class="xl:col-span-9 editorial-card rounded-xl p-5 sm:p-6">
                             <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                                 <div class="text-[10.5px] font-bold tracking-[0.13em] uppercase text-[var(--ink-muted)]">КАРТОЧКИ · ${isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ'}</div>
                                 <div class="flex items-center gap-3">
@@ -3539,7 +3539,7 @@ function getVisibleCardsForCurrentFilter() {
                 `).join('');
 
                 return `
-                    <div class="scroll-reveal editorial-card rounded-3xl p-6 sm:p-8 space-y-5">
+                    <div class="scroll-reveal editorial-card rounded-xl p-6 sm:p-8 space-y-5">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <span class="text-[11px] font-bold uppercase tracking-[0.12em] px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400">
                                 МИНИ-ЭКЗАМЕН ЗАВЕРШЁН · ${examSession.modeLabel.toUpperCase()}
@@ -3829,7 +3829,7 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                             <div class="text-[10.5px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)] mb-1.5">
                                 — ПРАКТИКА · ${isAlgebra ? 'АЛГЕБРА' : 'ГЕОМЕТРИЯ'}
                             </div>
-                            <h1 class="font-editorial text-5xl sm:text-6xl font-medium text-[var(--ink-main)] leading-none">
+                            <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[var(--ink-main)] leading-none">
                                 Задания
                             </h1>
                             <p class="text-sm text-[var(--ink-muted)] mt-3 max-w-2xl">
@@ -4140,7 +4140,7 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                 }).join('');
 
                 return `
-                    <div class="editorial-card rounded-3xl p-6">
+                    <div class="editorial-card rounded-xl p-6">
                         <div class="scroll-reveal">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="px-3 py-1 rounded-full text-[10.5px] font-bold tracking-[0.12em] uppercase ${badgeBg} ${badgeText}">${label}</span>
@@ -4165,7 +4165,7 @@ const topic = TOPICS.find(t => t.id === task.topicId);
                             <div class="text-[10.5px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)] mb-1.5">
                                 — ЛИЧНЫЙ ПРОГРЕСС
                             </div>
-                            <h1 class="font-editorial text-5xl sm:text-6xl font-medium text-[var(--ink-main)] leading-none">
+                            <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[var(--ink-main)] leading-none">
                                 Прогресс
                             </h1>
                             <p class="text-sm text-[var(--ink-muted)] mt-3">
@@ -4826,7 +4826,7 @@ ${(() => {
                     <div class="flex flex-wrap items-end justify-between gap-4">
                         <div>
                             <div class="text-[10.5px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)] mb-1.5">— ПРАКТИКА · ТРЕНАЖЁР</div>
-                            <h1 class="font-editorial text-5xl sm:text-6xl font-medium text-[var(--ink-main)] leading-none">Дополни формулу</h1>
+                            <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[var(--ink-main)] leading-none">Дополни формулу</h1>
                         </div>
                         <div class="px-4 py-2 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] text-xs font-bold text-emerald-400">
                             🔥 Комбо: ${drillState.combo}
@@ -4839,7 +4839,7 @@ ${(() => {
                         <button onclick="setDrillSection('geometry')" class="px-4 py-1.5 rounded-full text-xs font-semibold ${drillState.section === 'geometry' ? 'bg-[#252A36] text-white font-bold' : 'text-[var(--ink-muted)]'}">Геометрия</button>
                     </div>
 
-                    <div class="editorial-card rounded-3xl p-6 sm:p-8 space-y-6">
+                    <div class="editorial-card rounded-xl p-6 sm:p-8 space-y-6">
                         <div class="text-xs font-bold uppercase tracking-wider text-blue-400">${item.topic}</div>
                         <div class="p-6 rounded-2xl bg-[#111318] border border-[var(--border-hairline)] text-center text-lg sm:text-xl text-white overflow-x-auto">
                             ${item.prompt}

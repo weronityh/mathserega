@@ -471,6 +471,13 @@
                             <span class="text-[10px] opacity-40 font-mono">5</span>
                         </button>
 
+<button id="nav-drill" onclick="navigateTo('drill')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all">
+    <span class="flex items-center gap-3">
+        <i data-lucide="puzzle" class="w-4 h-4"></i>
+        <span>Дополни формулу</span>
+    </span>
+    <span class="text-[10px] opacity-40 font-mono">7</span>
+</button>
                         <button id="nav-progress" onclick="navigateTo('progress')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all">
                             <span class="flex items-center gap-3">
                                 <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
@@ -2529,7 +2536,8 @@
             geometry: 'Геометрия',
             tasks: 'Задания',
             cards: 'Карточки',
-            progress: 'Прогресс'
+            progress: 'Прогресс',
+drill: 'Дополни формулу'
         };
 
         function updateActiveNav() {
@@ -2585,6 +2593,9 @@
                 case 'progress':
                     wrapper.innerHTML = buildProgressPageHTML();
                     break;
+case 'drill':
+    wrapper.innerHTML = buildFormulaDrillPageHTML();
+    break;
                 default:
                     wrapper.innerHTML = buildOverviewHTML();
             }

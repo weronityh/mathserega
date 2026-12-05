@@ -2548,7 +2548,7 @@ drill: 'Дополни формулу'
             });
             const activeBtn = document.getElementById(`nav-${appState.page}`);
             if (activeBtn) {
-                activeBtn.className = 'nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-semibold bg-[#222733] text-[var(--ink-main)] border border-[#2E3545] shadow-[0_1px_4px_rgba(0,0,0,0.2)] transition-all';
+                activeBtn.className = 'nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-semibold bg-[#EEF2FF] text-[#4338CA] border border-[#E0E7FF] shadow-[0_1px_4px_rgba(0,0,0,0.2)] transition-all';
             }
         }
 
@@ -3296,7 +3296,7 @@ function getVisibleCardsForCurrentFilter() {
                     return `
                         <div id="flip-wrap-${card.id}" class="scroll-reveal flip-perspective ${hasGeometryDiagram && !formulaFirst ? 'h-72' : 'h-64'} flip-card ${isFlipped ? 'is-flipped' : ''}" style="--reveal-delay: ${colStagger}ms">
                             <div class="flip-inner">
-                                <div onclick="triggerCardDoubleFlipAndOpen('${card.id}', '${topic.id}')" class="flip-face cursor-pointer bg-gradient-to-br from-[#1E232E] via-[#1C2029] to-[#241E1A] border ${cardBorder} p-4 sm:p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:border-blue-400/50">
+                                <div onclick="triggerCardDoubleFlipAndOpen('${card.id}', '${topic.id}')" class="flip-face cursor-pointer bg-white shadow-xs border ${cardBorder} p-4 sm:p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:border-blue-400/50">
                                     <div class="flex items-center justify-between gap-2">
                                         ${isLearned
                                             ? `<span class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ВЫУЧЕНО</span>`

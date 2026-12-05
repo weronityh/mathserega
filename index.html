@@ -4704,8 +4704,8 @@ ${(() => {
                 '3': 'geometry',
                 '4': 'tasks',
                 '5': 'cards',
-                '6': 'progress'
-            };
+'6': 'progress',
+'7': 'drill'            };
             if (shortcutMap[e.key]) {
                 navigateTo(shortcutMap[e.key]);
             }
@@ -4733,6 +4733,129 @@ ${(() => {
             fb.className = 'mt-4 p-4 rounded-xl border border-amber-500/40 bg-amber-950/20 text-[var(--ink-main)] text-xs sm:text-sm leading-relaxed';
             fb.innerHTML = `<div class="font-bold text-amber-300 mb-1">💡 Подсказка (первый шаг):</div><div>${topic.course.cheatSheet}</div>`;
             renderMathIn(fb);
+        }
+        const FORMULA_DRILLS = [
+            { section: 'algebra', topic: 'Формулы приведения', prompt: '$$\\cos\\left(\\frac{3\\pi}{2} + \\alpha\\right) = [\\;?\\;]$$', options: ['$\\sin\\alpha$', '$-\\sin\\alpha$', '$\\cos\\alpha$', '$-\\cos\\alpha$'], correct: 0 },
+            { section: 'algebra', topic: 'Формулы приведения', prompt: '$$\\sin(\\pi + \\alpha) = [\\;?\\;]$$', options: ['$-\\sin\\alpha$', '$\\sin\\alpha$', '$\\cos\\alpha$', '$-\\cos\\alpha$'], correct: 0 },
+            { section: 'algebra', topic: 'Сумма и разность углов', prompt: '$$\\sin(\\alpha + \\beta) = \\sin\\alpha\\cos\\beta + [\\;?\\;]$$', options: ['$\\cos\\alpha\\sin\\beta$', '$\\sin\\alpha\\sin\\beta$', '$-\\cos\\alpha\\sin\\beta$', '$\\cos\\alpha\\cos\\beta$'], correct: 0 },
+            { section: 'algebra', topic: 'Сумма и разность углов', prompt: '$$\\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta \\;[\\;?\\;]$$', options: ['$- \\sin\\alpha\\sin\\beta$', '$+ \\sin\\alpha\\sin\\beta$', '$- \\cos\\alpha\\sin\\beta$', '$+ \\cos\\alpha\\sin\\beta$'], correct: 0 },
+            { section: 'algebra', topic: 'Двойной аргумент', prompt: '$$\\sin 2\\alpha = [\\;?\\;]$$', options: ['$2\\sin\\alpha\\cos\\alpha$', '$\\sin^2\\alpha - \\cos^2\\alpha$', '$2\\sin\\alpha$', '$\\cos^2\\alpha - \\sin^2\\alpha$'], correct: 0 },
+            { section: 'algebra', topic: 'Двойной аргумент', prompt: '$$\\cos 2\\alpha = 1 - [\\;?\\;]$$', options: ['$2\\sin^2\\alpha$', '$2\\cos^2\\alpha$', '$\\sin^2\\alpha$', '$2\\sin\\alpha\\cos\\alpha$'], correct: 0 },
+            { section: 'algebra', topic: 'Сумма в произведение', prompt: '$$\\cos\\alpha - \\cos\\beta = [\\;?\\;] \\sin\\frac{\\alpha+\\beta}{2}\\sin\\frac{\\alpha-\\beta}{2}$$', options: ['$-2$', '$2$', '$-1$', '$1$'], correct: 0 },
+            { section: 'algebra', topic: 'ФСУ', prompt: '$$(a - b)^2 = a^2 \\;[\\;?\\;]\\; + b^2$$', options: ['$- 2ab$', '$+ 2ab$', '$- ab$', '$+ ab$'], correct: 0 },
+            { section: 'algebra', topic: 'ФСУ', prompt: '$$a^3 - b^3 = (a - b)([\\;?\\;])$$', options: ['$a^2 + ab + b^2$', '$a^2 - ab + b^2$', '$a^2 + 2ab + b^2$', '$a^2 - 2ab + b^2$'], correct: 0 },
+            { section: 'algebra', topic: 'Степени и корни', prompt: '$$\\sqrt[2k]{a^{2k}} = [\\;?\\;]$$', options: ['$|a|$', '$a$', '$-a$', '$a^2$'], correct: 0 },
+            { section: 'algebra', topic: 'Логарифмы', prompt: '$$a^{\\log_a b} = [\\;?\\;]$$', options: ['$b$', '$a$', '$1$', '$\\log_a b$'], correct: 0 },
+            { section: 'algebra', topic: 'Производная', prompt: '$$\\left(\\frac{a}{b}\\right)\' = \\frac{[\\;?\\;]}{b^2}$$', options: ['$a\'b - ab\'$', '$a\'b + ab\'$', '$ab\' - a\'b$', '$a\'b\'$'], correct: 0 },
+            { section: 'geometry', topic: 'Окружность и круг', prompt: '$$S_{\\text{сектора}} = [\\;?\\;]$$', options: ['$\\frac{\\pi R^2 \\alpha}{360^\\circ}$', '$\\frac{\\pi R \\alpha}{180^\\circ}$', '$2\\pi R$', '$\\pi R^2$'], correct: 0 },
+            { section: 'geometry', topic: 'Окружность и круг', prompt: '$$(x - x_0)^2 + (y - y_0)^2 = [\\;?\\;]$$', options: ['$R^2$', '$R$', '$2R$', '$\\pi R^2$'], correct: 0 },
+            { section: 'geometry', topic: 'Подобие треугольников', prompt: '$$\\frac{S_1}{S_2} = [\\;?\\;]$$', options: ['$k^2$', '$k$', '$2k$', '$\\sqrt{k}$'], correct: 0 },
+            { section: 'geometry', topic: 'Площадь треугольника', prompt: '$$S_{\\text{равн. }\\triangle} = [\\;?\\;]$$', options: ['$\\frac{a^2\\sqrt{3}}{4}$', '$\\frac{a^2\\sqrt{2}}{4}$', '$\\frac{1}{2}a^2$', '$a^2\\sqrt{3}$'], correct: 0 }
+        ];
+
+        let drillState = { section: 'all', index: 0, combo: 0, chosen: null, shuffledOpts: [] };
+
+        function getDrillPool() {
+            return drillState.section === 'all'
+                ? FORMULA_DRILLS
+                : FORMULA_DRILLS.filter(d => d.section === drillState.section);
+        }
+
+        function prepareDrillQuestion(nextIdx = null) {
+            const pool = getDrillPool();
+            if (nextIdx !== null) drillState.index = nextIdx % pool.length;
+            else drillState.index = Math.floor(Math.random() * pool.length);
+            const item = pool[drillState.index];
+            drillState.chosen = null;
+            drillState.shuffledOpts = item.options
+                .map((text, origIdx) => ({ text, isRight: origIdx === item.correct }))
+                .sort(() => Math.random() - 0.5);
+        }
+
+        function setDrillSection(sec) {
+            drillState.section = sec;
+            drillState.combo = 0;
+            prepareDrillQuestion(0);
+            renderPage();
+        }
+
+        function checkFormulaDrill(optIdx) {
+            if (drillState.chosen !== null) return;
+            drillState.chosen = optIdx;
+            const ok = drillState.shuffledOpts[optIdx].isRight;
+            if (ok) {
+                drillState.combo += 1;
+                recordStudyActivity();
+                saveState();
+                updateGlobalCounters(true);
+                showToast('Верно! +5 XP');
+            } else {
+                drillState.combo = 0;
+            }
+            renderPage();
+        }
+
+        function nextFormulaDrill() {
+            prepareDrillQuestion();
+            renderPage();
+        }
+
+        function buildFormulaDrillPageHTML() {
+            const pool = getDrillPool();
+            if (!drillState.shuffledOpts.length || drillState.index >= pool.length) {
+                prepareDrillQuestion(0);
+            }
+            const item = pool[drillState.index];
+
+            return `
+                <div class="space-y-6 max-w-3xl mx-auto">
+                    <div class="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <div class="text-[10.5px] font-bold tracking-[0.14em] uppercase text-[var(--ink-muted)] mb-1.5">— ПРАКТИКА · ТРЕНАЖЁР</div>
+                            <h1 class="font-editorial text-5xl sm:text-6xl font-medium text-[var(--ink-main)] leading-none">Дополни формулу</h1>
+                        </div>
+                        <div class="px-4 py-2 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] text-xs font-bold text-emerald-400">
+                            🔥 Комбо: ${drillState.combo}
+                        </div>
+                    </div>
+
+                    <div class="inline-flex p-1 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)]">
+                        <button onclick="setDrillSection('all')" class="px-4 py-1.5 rounded-full text-xs font-semibold ${drillState.section === 'all' ? 'bg-[#252A36] text-white font-bold' : 'text-[var(--ink-muted)]'}">Все темы</button>
+                        <button onclick="setDrillSection('algebra')" class="px-4 py-1.5 rounded-full text-xs font-semibold ${drillState.section === 'algebra' ? 'bg-[#252A36] text-white font-bold' : 'text-[var(--ink-muted)]'}">Алгебра</button>
+                        <button onclick="setDrillSection('geometry')" class="px-4 py-1.5 rounded-full text-xs font-semibold ${drillState.section === 'geometry' ? 'bg-[#252A36] text-white font-bold' : 'text-[var(--ink-muted)]'}">Геометрия</button>
+                    </div>
+
+                    <div class="editorial-card rounded-3xl p-6 sm:p-8 space-y-6">
+                        <div class="text-xs font-bold uppercase tracking-wider text-blue-400">${item.topic}</div>
+                        <div class="p-6 rounded-2xl bg-[#111318] border border-[var(--border-hairline)] text-center text-lg sm:text-xl text-white overflow-x-auto">
+                            ${item.prompt}
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${drillState.shuffledOpts.map((opt, idx) => {
+                                let cls = 'border-[var(--border-hairline)] bg-[#161920] hover:border-blue-400';
+                                if (drillState.chosen !== null) {
+                                    if (opt.isRight) cls = 'border-emerald-500 bg-emerald-950/40';
+                                    else if (idx === drillState.chosen) cls = 'border-rose-500 bg-rose-950/40';
+                                }
+                                return `
+                                    <button onclick="checkFormulaDrill(${idx})" class="p-4 rounded-2xl border ${cls} text-center text-sm sm:text-base text-white transition-all">
+                                        ${opt.text}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${drillState.chosen !== null ? `
+                            <div class="flex justify-end pt-2">
+                                <button onclick="nextFormulaDrill()" class="px-6 py-2.5 rounded-full bg-white text-[#181A1F] text-xs font-bold hover:opacity-90">
+                                    Следующая формула →
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
         }
     </script>
 </body>
